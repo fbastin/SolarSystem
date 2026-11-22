@@ -8,6 +8,7 @@ An interactive solar system simulation in a single, dependency-free HTML file.
 
 - The eight planets and the five dwarf planets recognised by the IAU (Ceres, Pluto, Haumea, Makemake and Eris) follow their real Keplerian orbits, positioned for the actual date
 - Their buttons are coloured by family: terrestrial, giant, dwarf
+- Click a body, then *Detailed sheet*: what a school unit on the solar system covers for it (composition, atmosphere, equatorial diameter, rotation, revolution, mean temperature, distance from the Sun, known moons), with NASA's figures, a few things worth knowing, its size next to its moons and Earth, and its moons going round it, distances to scale. From a planet's sheet, its important moons have their own (the Moon, Phobos and Deimos, Jupiter's four big moons, Enceladus and Titan, Titania, Triton, Charon, Dysnomia): a button under the animation, or a click on the moon itself
 - Drag to rotate, scroll or pinch to zoom, click a body to follow it
 - Time controls: play/pause (Space), reverse (R), speed from hours to years per second
 - Toggles for orbits, labels, moons, and real vs. compressed distances
@@ -22,6 +23,8 @@ Body sizes and moon orbit radii are exaggerated for visibility.
 - Orbits of Ceres, Haumea, Makemake and Eris: [JPL Small-Body Database](https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html), osculating elements retrieved on 22 November 2026 and brought back to J2000; also the diameter of Ceres and the day length of Haumea and Makemake.
 - Diameters and day lengths of the planets and Pluto, and the Sun's data: NASA's [Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) and [Sun Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html).
 - Known moons: NASA's [Planetary Fact Sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) (Jupiter 95, Saturn 274, Uranus 28, Neptune 16). These numbers grow with each discovery.
+- Moons: JPL's [physical parameters](https://ssd.jpl.nasa.gov/sats/phys_par/) and [mean orbital parameters](https://ssd.jpl.nasa.gov/sats/elem/) of the planetary satellites. Moons of the dwarf planets beyond Neptune: the orbits of Dysnomia (M. E. Brown and E. L. Schaller, *Science* 316, 1585, 2007), of Hiʻiaka and Namaka (D. Ragozzine and M. E. Brown, *AJ* 137, 4766, 2009) and of Makemake's moon (A. H. Parker *et al.*, *ApJ Letters* 825, L9, 2016); the size of Dysnomia (M. E. Brown and B. J. Butler, *AJ* 156, 164, 2018); the other sizes are estimates.
+- Atmospheres, temperatures and the things worth knowing: the fact sheets above and NASA Science's pages on each body.
 - Dwarf planets: the [IAU definition](https://www.iau.org/IAU/Iau/News/PR2006/iau-2006-general-assembly-resolution-votes.aspx) (Resolution B5, 2006); Haumea's size, shape and ring, J. L. Ortiz *et al.*, [*Nature* 550, 219 (2017)](https://doi.org/10.1038/nature24051); Makemake's size, M. E. Brown, [*ApJ Letters* 767, L7 (2013)](https://doi.org/10.1088/2041-8205/767/1/L7); Eris' size, B. Sicardy *et al.*, [*Nature* 478, 493 (2011)](https://doi.org/10.1038/nature10550), and its 15.8-day rotation, R. Szakáts *et al.*, *Astronomy & Astrophysics* 669, L3 (2023).
 
 ## Serving it on another site

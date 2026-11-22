@@ -44,6 +44,45 @@
   #info dt { color: var(--muted); }
   #info dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: pre-line; }
   #close { position: absolute; top: 8px; right: 8px; }
+  #infoBtns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* The detailed sheet: what the school unit covers for one body, with NASA's figures, and a
+     picture of the body with its moons. Over the simulation, which keeps running behind. */
+  #sheetBack { position: fixed; inset: 0; background: rgba(2, 4, 10, 0.55); z-index: 20; }
+  #sheet {
+    top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 21;
+    width: min(760px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow-y: auto;
+    padding: 16px 18px 14px; background: rgba(12, 16, 28, 0.96);
+  }
+  #sheet[hidden], #sheetBack[hidden], #sheet [hidden] { display: none; }
+  #sheet h2 { margin: 0 0 2px; padding-right: 32px; font-size: 20px; display: flex; align-items: center; gap: 9px; outline: none; }
+  #sheet h2 .dot { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  #sheet .kind { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  #sheetClose { position: absolute; top: 10px; right: 10px; }
+  #sheet h3 { margin: 14px 0 6px; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+  #sheet canvas { position: static; display: block; width: 100%; cursor: default; touch-action: auto;
+    border: 1px solid var(--border); border-radius: 10px; background: #060912; }
+  #sheetSizes { height: 170px; }
+  #sheetOrbits { height: 320px; }
+  #sheet .scaleNote { color: var(--muted); font-size: 12px; margin: 5px 0 0; }
+  #sheetUp { margin: 0 0 8px; font-size: 12.5px; padding: 3px 9px; }
+  #sheetMoons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  #sheetMoons:empty { display: none; }
+  #sheetMoons button { padding: 3px 9px; font-size: 12.5px; }
+  #sheetMoons button .dot { width: 8px; height: 8px; border-radius: 50%; }
+  #sheetOrbits.pick { cursor: pointer; }
+  #sheet dl { margin: 0; display: grid; grid-template-columns: minmax(130px, auto) 1fr; gap: 5px 14px; font-size: 13.5px; }
+  #sheet dt { color: var(--muted); }
+  #sheet dd { margin: 0; }
+  #sheet ul { margin: 0; padding-left: 20px; color: #c6cde0; font-size: 13.5px; line-height: 1.5; }
+  #sheet .sources { color: var(--muted); font-size: 11.5px; margin: 12px 0 0; }
+  @media (max-width: 600px) {
+    #sheet { padding: 12px 12px 10px; }
+    #sheet dl { grid-template-columns: 1fr; gap: 0; }
+    #sheet dd { margin-bottom: 6px; }
+    #sheetSizes { height: 140px; }
+    #sheetOrbits { height: 260px; }
+  }
 
   #controls {
     left: 50%; bottom: 12px; transform: translateX(-50%);
@@ -65,17 +104,17 @@
   /* The three families of planets, by the colour of their buttons. */
   button.fam-rocky { background: rgba(214, 138, 74, 0.2); border-color: rgba(214, 138, 74, 0.45); }
   button.fam-giant { background: rgba(84, 140, 232, 0.2); border-color: rgba(84, 140, 232, 0.45); }
-  button.fam-dwarf { background: rgba(176, 150, 220, 0.18); border-color: rgba(176, 150, 220, 0.42); }
+  button.fam-dwarf { background: rgba(88, 196, 112, 0.2); border-color: rgba(88, 196, 112, 0.5); }
   button.fam-rocky:hover { background: rgba(214, 138, 74, 0.34); }
   button.fam-giant:hover { background: rgba(84, 140, 232, 0.34); }
-  button.fam-dwarf:hover { background: rgba(176, 150, 220, 0.32); }
+  button.fam-dwarf:hover { background: rgba(88, 196, 112, 0.34); }
   button.fam-rocky.active, button.fam-giant.active, button.fam-dwarf.active { border-color: var(--accent); }
   #families { justify-content: center; gap: 4px 12px; color: var(--muted); font-size: 12px; margin-top: -2px; }
   #families span { display: inline-flex; align-items: center; gap: 5px; }
   #families i { width: 18px; height: 10px; border-radius: 3px; border: 1px solid; }
   #families .fam-rocky { background: rgba(214, 138, 74, 0.35); border-color: rgba(214, 138, 74, 0.7); }
   #families .fam-giant { background: rgba(84, 140, 232, 0.35); border-color: rgba(84, 140, 232, 0.7); }
-  #families .fam-dwarf { background: rgba(176, 150, 220, 0.32); border-color: rgba(176, 150, 220, 0.65); }
+  #families .fam-dwarf { background: rgba(88, 196, 112, 0.35); border-color: rgba(88, 196, 112, 0.75); }
   label.toggle input { accent-color: var(--accent); margin: 0; }
   #play { min-width: 40px; justify-content: center; }
   #speed { flex: 1; min-width: 120px; accent-color: var(--accent); }
@@ -136,7 +175,30 @@
   <div class="kind" id="infoKind"></div>
   <p id="infoText"></p>
   <dl id="infoFacts"></dl>
-  <button id="zoomTo" data-i18n="zoomTo">Zoom to</button>
+  <div id="infoBtns">
+    <button id="zoomTo" data-i18n="zoomTo">Zoom to</button>
+    <button id="sheetBtn" type="button" data-i18n="sheetBtn">Detailed sheet</button>
+  </div>
+</div>
+
+<div id="sheetBack" hidden></div>
+<div id="sheet" class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <button id="sheetClose" type="button" data-i18n-title="close" title="Close">✕</button>
+  <button id="sheetUp" type="button" hidden></button>
+  <h2 id="sheetTitle" tabindex="-1"><span class="dot" id="sheetDot"></span><span id="sheetName"></span></h2>
+  <div class="kind" id="sheetKind"></div>
+  <h3 data-i18n="sizesTitle">Sizes compared</h3>
+  <canvas id="sheetSizes"></canvas>
+  <p class="scaleNote" id="sizesNote"></p>
+  <h3 id="orbitsTitle"></h3>
+  <canvas id="sheetOrbits"></canvas>
+  <p class="scaleNote" id="orbitsNote"></p>
+  <div id="sheetMoons"></div>
+  <h3 data-i18n="factsTitle">Facts</h3>
+  <dl id="sheetFacts"></dl>
+  <h3 data-i18n="rememberTitle">Worth knowing</h3>
+  <ul id="sheetNotes"></ul>
+  <p class="sources" id="sheetSources"></p>
 </div>
 
 <div id="lesson" class="panel" role="region" aria-labelledby="lessonTitle">
@@ -210,6 +272,21 @@ const STR = {
     reset: 'Reset view', resetTitle: 'Reset camera (Esc)',
     langBtn: 'FR', langLabel: 'Passer en français',
     famLabel: 'Planets:', famRocky: 'terrestrial', famGiant: 'giant', famDwarf: 'dwarf',
+    sheetBtn: 'Detailed sheet', sizesTitle: 'Sizes compared', factsTitle: 'Facts', rememberTitle: 'Worth knowing',
+    orbitsMoons: 'Its moons on their orbits', orbitsSystem: '{P} and its moons', orbitsSystem1: '{P} and its moon', orbitsMoons1: 'Its moon on its orbit', orbitsNone: 'Its moons', noMoon: 'No known moon.',
+    sizesNote: 'All at the same scale.', sizesNoteTiny: 'All at the same scale; the smallest, too small to show, are drawn as dots.',
+    orbitsNote: 'Seen from above, with distances and the size of {p} to scale; the moons are drawn bigger than they are, and time is sped up.', estNote: ' The sizes of {m} are estimates.', estNote1: ' The size of {m} is an estimate.',
+    orbitsNote1: 'Seen from above, with distances and the size of {p} to scale; the moon is drawn bigger than it is, and time is sped up.',
+    retroNote: ' {m} goes round the other way.',
+    family: 'Family', famRockyLong: 'Terrestrial planet', famGiantGas: 'Giant planet (gas giant)', famGiantIce: 'Giant planet (ice giant)',
+    famDwarfLong: 'Dwarf planet', famStar: 'Star', famMoon: 'Natural moon',
+    composition: 'Composition', atmosphere: 'Atmosphere', eqDiam: 'Equatorial diameter', rotation: 'Rotation period (day)',
+    revolution: 'One trip around the Sun (year)', meanTemp: 'Mean surface temperature', meanDist: 'Mean distance from the Sun',
+    moonsKnown: 'Known natural moons', ofWhich: 'including', galaxyTrip: 'Trip around the Milky Way', mass: 'Mass',
+    planetOf: 'Planet', dwarfOf: 'Dwarf planet', distPlanet: 'Mean distance from {p}', revPlanet: 'One trip around {p}', discovered: 'Discovered',
+    sameFace: 'Always shows the same face to {p}', timesEarth: '{x} × Earth’s', earthRef: 'Earth', moonRef: 'Moon',
+    sheetSources: 'Figures: NASA’s planetary fact sheets and NASA Science; moons: JPL (NASA); orbits: JPL.',
+    approx: 'about', temperature: 'Temperature', moonSheets: 'Sheets of its moons:', backTo: '← {p}', backTitle: 'Back to the sheet of {p}',
     diameter: 'Diameter', surface: 'Surface', surfaceVal: '5,500 °C', core: 'Core', coreVal: '15 million °C',
     age: 'Age', ageVal: '4.6 billion years', parent: 'Orbits', period: 'Orbital period', dayLen: 'Day length',
     knownMoons: 'Known moons', distSun: 'Distance from Sun', orbSpeed: 'Orbital speed', incl: 'Orbit inclination',
@@ -240,6 +317,21 @@ const STR = {
     reset: 'Vue de départ', resetTitle: 'Revenir à la vue de départ (Échap)',
     langBtn: 'EN', langLabel: 'Switch to English',
     famLabel: `Planètes${NB}:`, famRocky: 'telluriques', famGiant: 'joviennes', famDwarf: 'naines',
+    sheetBtn: 'Fiche détaillée', sizesTitle: 'Les tailles comparées', factsTitle: 'La fiche', rememberTitle: 'À retenir',
+    orbitsMoons: 'Ses satellites sur leurs orbites', orbitsSystem: '{P} et ses satellites', orbitsSystem1: '{P} et son satellite', orbitsMoons1: 'Son satellite sur son orbite', orbitsNone: 'Ses satellites', noMoon: 'Aucun satellite connu.',
+    sizesNote: 'Tous à la même échelle.', sizesNoteTiny: `Tous à la même échelle${NB}; les plus petits, trop petits pour se voir, sont dessinés par un point.`,
+    orbitsNote: `Vus de dessus, avec les distances et la taille {de} à l’échelle${NB}; les satellites sont dessinés plus gros qu’ils ne sont, et le temps est accéléré.`, estNote: ' Les tailles de {m} sont des estimations.', estNote1: ' La taille de {m} est une estimation.',
+    orbitsNote1: `Vus de dessus, avec la distance et la taille {de} à l’échelle${NB}; le satellite est dessiné plus gros qu’il n’est, et le temps est accéléré.`,
+    retroNote: ' {m} tourne dans l’autre sens.',
+    family: 'Famille', famRockyLong: 'Planète tellurique', famGiantGas: 'Planète jovienne (géante gazeuse)', famGiantIce: 'Planète jovienne (géante de glace)',
+    famDwarfLong: 'Planète naine', famStar: 'Étoile', famMoon: 'Satellite naturel',
+    composition: 'Composition', atmosphere: 'Atmosphère', eqDiam: 'Diamètre équatorial', rotation: 'Période de rotation (jour)',
+    revolution: 'Durée d’une révolution autour du Soleil (année)', meanTemp: 'Température moyenne à la surface', meanDist: 'Distance moyenne au Soleil',
+    moonsKnown: 'Satellites naturels connus', ofWhich: 'dont', galaxyTrip: 'Révolution autour de la Voie lactée', mass: 'Masse',
+    planetOf: 'Planète', distPlanet: 'Distance moyenne {a}', revPlanet: 'Durée d’un tour autour {de}', dwarfOf: 'Planète naine', discovered: 'Découverte',
+    sameFace: 'Montre toujours la même face {a}', timesEarth: '{x} fois celui de la Terre', earthRef: 'Terre', moonRef: 'Lune',
+    sheetSources: `Chiffres${NB}: fiches planétaires de la NASA et NASA Science${NB}; satellites${NB}: JPL (NASA)${NB}; orbites${NB}: JPL.`,
+    approx: 'environ', temperature: 'Température', moonSheets: `Fiches de ses satellites${NB}:`, backTo: '← {p}', backTitle: 'Revenir à la fiche {de}',
     diameter: 'Diamètre', surface: 'Surface', surfaceVal: `5${NB}500${NB}°C`, core: 'Centre', coreVal: `15${NB}millions de °C`,
     age: 'Âge', ageVal: `4,6${NB}milliards d’années`, parent: 'Planète', period: 'Période orbitale', dayLen: 'Durée du jour',
     knownMoons: 'Lunes connues', distSun: 'Distance au Soleil', orbSpeed: 'Vitesse orbitale', incl: 'Inclinaison de l’orbite',
@@ -270,7 +362,7 @@ const unit = (n, u) => T(lang === 'fr' && n < 2 ? u : u + 's');
 // Keplerian elements at J2000 (JPL approximations): a [AU], e, i, mean longitude L,
 // longitude of perihelion w, longitude of ascending node O [deg], sidereal period [days].
 const KINDS = {
-  rocky: { en: 'Terrestrial planet', fr: 'Planète rocheuse' },
+  rocky: { en: 'Terrestrial planet', fr: 'Planète tellurique' },
   gas:   { en: 'Gas giant',          fr: 'Géante gazeuse' },
   ice:   { en: 'Ice giant',          fr: 'Géante de glace' },
   dwarf: { en: 'Dwarf planet',       fr: 'Planète naine' },
@@ -390,6 +482,241 @@ for (const m of MOONS) {
   m.pos = [0, 0, 0];
 }
 const BODIES = [SUN, ...PLANETS, ...MOONS];
+
+// ───────────────────────── Detailed sheets ─────────────────────────
+// What a school unit on the solar system covers for each body — composition, atmosphere,
+// equatorial diameter, rotation, revolution, mean temperature, distance from the Sun, known
+// moons — with NASA's figures (planetary fact sheets, NASA Science), and a few things worth
+// knowing. The moons' sizes, distances and periods are JPL's (sats/phys_par and sats/elem);
+// those of the dwarf planets beyond Neptune, from their discovery papers.
+//   diam: equatorial diameter [km]; rotH: sidereal rotation [hours], negative if retrograde;
+//   revD: sidereal period [days]; temp, comp, atmo: texts; notes: things worth knowing.
+const SHEETS = {
+  Sun: {
+    diam: 1391400,
+    comp: { en: 'Very hot gas: out of 100 atoms, 91 are hydrogen and 9 are helium',
+            fr: `Du gaz très chaud${NB}: sur 100 atomes, 91 sont de l’hydrogène et 9 de l’hélium` },
+    rotD: 25.4,
+    temp: { en: 'About 5,500 °C at the surface, 15 million °C at the centre',
+            fr: `Environ 5${NB}500${NB}°C à la surface, 15${NB}millions de °C au centre` },
+    notes: [
+      { en: 'A star: it shines with the energy it makes in its core. The planets and the moons only reflect its light.',
+        fr: 'Une étoile : il brille grâce à l’énergie produite en son centre. Les planètes et les satellites ne font que renvoyer sa lumière.' },
+      { en: 'It holds 99.8 % of all the mass of the solar system. 109 Earths would fit across it.',
+        fr: `Il contient 99,8${NB}% de toute la masse du système solaire. 109 Terres tiendraient sur sa largeur.` },
+      { en: 'Its light takes about 8 minutes to reach us.', fr: `Sa lumière met environ 8${NB}minutes à nous parvenir.` },
+    ],
+  },
+  Mercury: {
+    diam: 4879, rotH: 1407.6, revD: 87.969,
+    comp: { en: 'Rock and metal, around a large iron core', fr: 'Roches et métaux, autour d’un gros noyau de fer' },
+    atmo: { en: 'Almost none: a very thin exosphere (sodium, magnesium, oxygen, hydrogen)',
+            fr: 'Presque aucune : une exosphère très mince (sodium, magnésium, oxygène, hydrogène)' },
+    temp: { en: '430 °C by day, −180 °C at night (167 °C on average)', fr: `430${NB}°C le jour, −180${NB}°C la nuit (167${NB}°C en moyenne)` },
+    notes: [
+      { en: 'With almost no air to hold the heat, it swings from scorching days to freezing nights.',
+        fr: 'Sans presque d’atmosphère pour garder la chaleur, elle passe de jours brûlants à des nuits glacées.' },
+      { en: 'The smallest planet, and the fastest around the Sun.', fr: 'La plus petite planète, et la plus rapide autour du Soleil.' },
+    ],
+  },
+  Venus: {
+    diam: 12104, rotH: -5832.5, revD: 224.701,
+    comp: { en: 'Rock and metal', fr: 'Roches et métaux' },
+    atmo: { en: 'Very thick: carbon dioxide (96.5 %) and nitrogen (3.5 %), with clouds of sulfuric acid',
+            fr: `Très épaisse${NB}: dioxyde de carbone (96,5${NB}%) et diazote (3,5${NB}%), avec des nuages d’acide sulfurique` },
+    temp: { en: '464 °C', fr: `464${NB}°C` },
+    notes: [
+      { en: 'Earth’s sister planet: almost the same size and made of the same stuff.', fr: 'La planète sœur de la Terre : presque la même taille, et faite des mêmes matériaux.' },
+      { en: 'The hottest planet: its thick carbon dioxide traps the heat (the greenhouse effect).', fr: 'La planète la plus chaude : son épaisse atmosphère de dioxyde de carbone garde la chaleur (l’effet de serre).' },
+      { en: 'After the Sun and the Moon, the brightest thing in our sky. It spins backwards, so slowly that its day is longer than its year.',
+        fr: 'Après le Soleil et la Lune, l’astre le plus brillant de notre ciel. Elle tourne sur elle-même à l’envers, si lentement que son jour dure plus que son année.' },
+    ],
+  },
+  Earth: {
+    diam: 12756, rotH: 23.9345, revD: 365.256,
+    comp: { en: 'Rock and metal, with liquid water at the surface', fr: 'Roches et métaux, avec de l’eau liquide en surface' },
+    atmo: { en: 'Nitrogen (78 %), oxygen (21 %), argon (0.9 %)', fr: `Diazote (78${NB}%), dioxygène (21${NB}%), argon (0,9${NB}%)` },
+    temp: { en: '15 °C', fr: `15${NB}°C` },
+    notes: [
+      { en: 'The “blue planet”: liquid water covers 71 % of its surface.', fr: `La «${NB}planète bleue${NB}»${NB}: l’eau liquide couvre 71${NB}% de sa surface.` },
+      { en: 'The only world known to harbour life.', fr: 'Le seul monde où l’on sait qu’il y a de la vie.' },
+    ],
+  },
+  Mars: {
+    diam: 6792, rotH: 24.6229, revD: 686.980,
+    comp: { en: 'Rock and metal', fr: 'Roches et métaux' },
+    atmo: { en: 'Very thin: carbon dioxide (95 %), nitrogen (2.6 %), argon (1.9 %)', fr: `Très mince${NB}: dioxyde de carbone (95${NB}%), diazote (2,6${NB}%), argon (1,9${NB}%)` },
+    temp: { en: '−65 °C', fr: `−65${NB}°C` },
+    notes: [
+      { en: 'The “red planet”: iron oxide — rust — colours its dust.', fr: `La «${NB}planète rouge${NB}»${NB}: de l’oxyde de fer, de la rouille, colore sa poussière.` },
+      { en: 'Home to Olympus Mons, the tallest volcano in the solar system.', fr: 'Elle porte l’Olympus Mons, le plus haut volcan du système solaire.' },
+    ],
+  },
+  Jupiter: {
+    diam: 142984, rotH: 9.92496, revD: 4332.589,   // System III: 9 h 55 min 29.7 s
+    comp: { en: 'Mostly hydrogen and helium: no solid surface', fr: 'Surtout de l’hydrogène et de l’hélium : pas de surface solide' },
+    atmo: { en: 'Hydrogen (90 %), helium (10 %), a little methane and ammonia', fr: `Dihydrogène (90${NB}%), hélium (10${NB}%), un peu de méthane et d’ammoniac` },
+    temp: { en: '−110 °C, in its clouds', fr: `−110${NB}°C, dans ses nuages` },
+    notes: [
+      { en: 'The biggest planet: more than 1,300 Earths would fit inside it.', fr: `La plus grosse planète${NB}: plus de 1${NB}300 Terres tiendraient à l’intérieur.` },
+      { en: 'Its Great Red Spot is a storm wider than Earth.', fr: 'Sa Grande Tache rouge est une tempête plus large que la Terre.' },
+      { en: 'With a small telescope you can see its bands and its four big moons, found by Galileo in 1610.', fr: 'Avec un petit télescope, on voit ses bandes et ses quatre gros satellites, découverts par Galilée en 1610.' },
+    ],
+  },
+  Saturn: {
+    diam: 120536, rotH: 10.656, revD: 10755.699,
+    comp: { en: 'Mostly hydrogen and helium: no solid surface', fr: 'Surtout de l’hydrogène et de l’hélium : pas de surface solide' },
+    atmo: { en: 'Hydrogen (96 %), helium (3 %), a little methane', fr: `Dihydrogène (96${NB}%), hélium (3${NB}%), un peu de méthane` },
+    temp: { en: '−140 °C, in its clouds', fr: `−140${NB}°C, dans ses nuages` },
+    notes: [
+      { en: 'The second biggest planet. Its rings of ice and rock show in a small telescope.', fr: 'La deuxième plus grosse planète. Ses anneaux de glace et de roche se voient avec un petit télescope.' },
+      { en: 'The least dense planet: it would float in water.', fr: 'La planète la moins dense : elle flotterait sur l’eau.' },
+    ],
+  },
+  Uranus: {
+    diam: 51118, rotH: -17.24, revD: 30685.4,
+    comp: { en: 'Gas (hydrogen, helium) around a thick mantle of ices (water, methane, ammonia)', fr: 'Du gaz (hydrogène, hélium) autour d’un épais manteau de glaces (eau, méthane, ammoniac)' },
+    atmo: { en: 'Hydrogen (83 %), helium (15 %), methane (2 %)', fr: `Dihydrogène (83${NB}%), hélium (15${NB}%), méthane (2${NB}%)` },
+    temp: { en: '−195 °C, in its clouds', fr: `−195${NB}°C, dans ses nuages` },
+    notes: [
+      { en: 'Tipped on its side: its axis is tilted 98°. It has thin, dark rings.', fr: 'Couchée sur le côté : son axe est penché de 98°. Elle a des anneaux fins et sombres.' },
+      { en: 'The first planet found with a telescope, by William Herschel in 1781.', fr: 'La première planète découverte au télescope, par William Herschel en 1781.' },
+    ],
+  },
+  Neptune: {
+    diam: 49528, rotH: 16.11, revD: 60189.018,
+    comp: { en: 'Gas (hydrogen, helium) around a thick mantle of ices (water, methane, ammonia)', fr: 'Du gaz (hydrogène, hélium) autour d’un épais manteau de glaces (eau, méthane, ammoniac)' },
+    atmo: { en: 'Hydrogen (80 %), helium (19 %), methane (1.5 %)', fr: `Dihydrogène (80${NB}%), hélium (19${NB}%), méthane (1,5${NB}%)` },
+    temp: { en: '−200 °C, in its clouds', fr: `−200${NB}°C, dans ses nuages` },
+    notes: [
+      { en: 'The methane in its air makes it blue: the “other blue planet”. It has thin rings of ice.', fr: `Le méthane de son atmosphère la rend bleue${NB}: l’«${NB}autre planète bleue${NB}». Elle a de fins anneaux de glace.` },
+      { en: 'Found in 1846 by calculation, from the way it pulled on Uranus, before anyone had seen it.', fr: 'Trouvée en 1846 par le calcul, d’après la façon dont elle tirait sur Uranus, avant que personne ne l’ait vue.' },
+      { en: 'The fastest winds in the solar system: over 2,000 km/h.', fr: `Les vents les plus rapides du système solaire${NB}: plus de 2${NB}000${NB}km/h.` },
+    ],
+  },
+  Ceres: {
+    diam: 964, rotH: 9.074, revD: 1679.9,
+    comp: { en: 'Rock and water ice; maybe salty water deep inside', fr: 'Roches et glace d’eau ; peut-être de l’eau salée en profondeur' },
+    atmo: { en: 'Almost none: a little water vapour, at times', fr: 'Presque aucune : un peu de vapeur d’eau, par moments' },
+    notes: [
+      { en: 'The biggest body of the asteroid belt, and the only one that is round. Found by Giuseppe Piazzi in 1801.', fr: 'Le plus gros astre de la ceinture d’astéroïdes, et le seul qui soit rond. Découverte par Giuseppe Piazzi en 1801.' },
+      { en: 'NASA’s Dawn probe orbited it from 2015 to 2018. Its bright spots are salt left by water from inside.', fr: 'La sonde Dawn de la NASA a tourné autour de 2015 à 2018. Ses taches brillantes sont du sel laissé par de l’eau venue de l’intérieur.' },
+    ],
+  },
+  Pluto: {
+    diam: 2376, rotH: -153.2928, revD: 90560,
+    comp: { en: 'Rock and ices (nitrogen, methane, water)', fr: 'Roches et glaces (azote, méthane, eau)' },
+    atmo: { en: 'Very thin: nitrogen (99 %), methane, carbon monoxide', fr: `Très mince${NB}: diazote (99${NB}%), méthane, monoxyde de carbone` },
+    temp: { en: '−225 °C', fr: `−225${NB}°C` },
+    notes: [
+      { en: 'The ninth planet until 2006, a dwarf planet since: it shares its path with many other bodies of the Kuiper belt.', fr: 'Neuvième planète jusqu’en 2006, planète naine depuis : elle partage son chemin avec beaucoup d’autres astres de la ceinture de Kuiper.' },
+      { en: 'NASA’s New Horizons probe flew past it in 2015 and saw a huge heart-shaped plain of ice.', fr: 'La sonde New Horizons de la NASA l’a survolée en 2015 et y a vu une immense plaine de glace en forme de cœur.' },
+      { en: 'Charon, its biggest moon, is half its size.', fr: 'Charon, son plus gros satellite, fait la moitié de sa taille.' },
+    ],
+  },
+  Haumea: {
+    diamText: { en: 'about 2,320 km (egg-shaped: 2,320 × 1,700 × 1,030 km)', fr: `environ 2${NB}320${NB}km (en forme d’œuf${NB}: 2${NB}320 × 1${NB}700 × 1${NB}030${NB}km)` },
+    diam: 2322, rotH: 3.9154, revD: 103208,
+    comp: { en: 'Rock with a coating of ice', fr: 'Des roches couvertes de glace' },
+    atmo: { en: 'None known', fr: 'Aucune connue' },
+    notes: [
+      { en: 'It spins in 4 hours, so fast that it has stretched into an egg shape.', fr: `Elle tourne sur elle-même en 4${NB}heures, si vite qu’elle s’est allongée en forme d’œuf.` },
+      { en: 'Two moons, Hiʻiaka and Namaka, named after daughters of Haumea, a Hawaiian goddess. And a ring, found in 2017.', fr: 'Deux satellites, Hiʻiaka et Namaka, qui portent les noms des filles de Haumea, déesse hawaïenne. Et un anneau, découvert en 2017.' },
+    ],
+  },
+  Makemake: {
+    diam: 1434, rotH: 22.8266, revD: 112365,
+    comp: { en: 'Rock and ices; its surface is covered in methane ice', fr: 'Roches et glaces ; sa surface est couverte de glace de méthane' },
+    atmo: { en: 'Maybe a very thin one (nitrogen) when it is closest to the Sun', fr: 'Peut-être une très mince (diazote) quand elle est au plus près du Soleil' },
+    notes: [
+      { en: 'Found in 2005, just after Easter: it is named after the creator god of Rapa Nui, Easter Island.', fr: 'Découverte en 2005, juste après Pâques : elle porte le nom du dieu créateur de Rapa Nui, l’île de Pâques.' },
+      { en: 'Its small moon was spotted by the Hubble telescope in 2016.', fr: 'Son petit satellite a été repéré par le télescope Hubble en 2016.' },
+    ],
+  },
+  Eris: {
+    diam: 2326, rotH: 15.786 * 24, revD: 204517,
+    comp: { en: 'Rock and ices', fr: 'Roches et glaces' },
+    atmo: { en: 'Frozen most of the time: it falls as snow, and thaws only near the Sun', fr: 'Gelée la plupart du temps : elle tombe en neige, et ne revient que près du Soleil' },
+    temp: { en: 'From −217 °C to −243 °C', fr: `De −217${NB}°C à −243${NB}°C` },
+    notes: [
+      { en: 'Almost as big as Pluto, but more massive. Its discovery in 2005 led astronomers to define what a planet is, in 2006.', fr: 'Presque aussi grande que Pluton, mais plus massive. Sa découverte, en 2005, a mené les astronomes à définir ce qu’est une planète, en 2006.' },
+      { en: 'Named after the Greek goddess of discord; its moon Dysnomia, after her daughter. It turns on itself as Dysnomia goes around it, in 15.8 days.', fr: 'Elle porte le nom de la déesse grecque de la discorde, et son satellite Dysnomie celui de sa fille. Elle tourne sur elle-même au rythme où Dysnomie tourne autour d’elle, en 15,8 jours.' },
+    ],
+  },
+  // The moons the simulation shows.
+  Moon: { discovered: null, notes: [
+    { en: 'The only other world humans have walked on, from 1969 to 1972.', fr: 'Le seul autre monde où des humains ont marché, de 1969 à 1972.' },
+    { en: 'It always shows us the same face.', fr: 'Elle nous montre toujours la même face.' }] },
+  Io: { discovered: { en: 'Galileo, 1610', fr: 'Galilée, 1610' }, notes: [
+    { en: 'The most volcanic body known, with hundreds of erupting volcanoes.', fr: 'L’astre le plus volcanique que l’on connaisse, avec des centaines de volcans en éruption.' }] },
+  Europa: { discovered: { en: 'Galileo, 1610', fr: 'Galilée, 1610' }, notes: [
+    { en: 'Its icy crust hides an ocean of salt water: one of the best places to look for life.', fr: 'Sa croûte de glace cache un océan d’eau salée : un des meilleurs endroits où chercher la vie.' }] },
+  Ganymede: { discovered: { en: 'Galileo, 1610', fr: 'Galilée, 1610' }, notes: [
+    { en: 'The biggest moon in the solar system, bigger than Mercury, and the only one with its own magnetic field.', fr: 'Le plus gros satellite du système solaire, plus gros que Mercure, et le seul qui ait son propre champ magnétique.' }] },
+  Callisto: { discovered: { en: 'Galileo, 1610', fr: 'Galilée, 1610' }, notes: [
+    { en: 'One of the most cratered surfaces known, very old and quiet.', fr: 'Une des surfaces les plus criblées de cratères que l’on connaisse, très ancienne et sans activité.' }] },
+  Titan: { discovered: { en: 'Christiaan Huygens, 1655', fr: 'Christiaan Huygens, 1655' }, notes: [
+    { en: 'The only moon with a thick atmosphere, and lakes of liquid methane. The Huygens probe landed on it in 2005.', fr: 'Le seul satellite qui a une atmosphère épaisse, et des lacs de méthane liquide. La sonde Huygens s’y est posée en 2005.' }] },
+  // The other important moons, which the simulation does not draw: they have a sheet, opened
+  // from their planet's (NASA Science).
+  Phobos: { diamText: { en: '27 × 22 × 18 km (potato-shaped)', fr: `27 × 22 × 18${NB}km (en forme de pomme de terre)` },
+    discovered: { en: 'Asaph Hall, 1877', fr: 'Asaph Hall, 1877' },
+    temp: { en: 'From −112 °C to −4 °C', fr: `De −112${NB}°C à −4${NB}°C` }, notes: [
+    { en: 'The bigger of Mars’ two moons, named after a son of Ares, the Greek god of war: Phobos means fear.', fr: 'Le plus gros des deux satellites de Mars, qui porte le nom d’un fils d’Arès, dieu grec de la guerre : Phobos, la peur.' },
+    { en: 'It goes around Mars three times a day, and comes 1.8 m closer every hundred years: in 50 million years, it will crash into Mars or break up into a ring.', fr: 'Il fait trois fois le tour de Mars par jour, et s’en rapproche de 1,8 m par siècle : dans 50 millions d’années, il s’écrasera sur Mars ou se brisera en anneau.' }] },
+  Deimos: { diamText: { en: '15 × 12 × 11 km', fr: `15 × 12 × 11${NB}km` },
+    discovered: { en: 'Asaph Hall, 1877', fr: 'Asaph Hall, 1877' }, notes: [
+    { en: 'The smaller of Mars’ two moons, named after the other son of Ares: Deimos means dread.', fr: 'Le plus petit des deux satellites de Mars, qui porte le nom de l’autre fils d’Arès : Déimos, la terreur.' },
+    { en: 'It takes 30 hours to go around Mars.', fr: `Il met 30${NB}heures à faire le tour de Mars.` }] },
+  Enceladus: { discovered: { en: 'William Herschel, 1789', fr: 'William Herschel, 1789' },
+    temp: { en: '−201 °C', fr: `−201${NB}°C` }, notes: [
+    { en: 'Jets of water vapour and ice shoot from its south pole, from an ocean hidden under the ice: the Cassini probe saw them in 2005.', fr: 'Des jets de vapeur d’eau et de glace jaillissent de son pôle Sud, venus d’un océan caché sous la glace : la sonde Cassini les a vus en 2005.' },
+    { en: 'The whitest surface in the solar system: it reflects almost all the sunlight.', fr: 'La surface la plus blanche du système solaire : elle renvoie presque toute la lumière du Soleil.' }] },
+  Titania: { discovered: { en: 'William Herschel, 1787', fr: 'William Herschel, 1787' }, notes: [
+    { en: 'The biggest moon of Uranus, crossed by valleys up to 1,600 km long.', fr: `Le plus gros satellite d’Uranus, parcouru de vallées longues jusqu’à 1${NB}600${NB}km.` },
+    { en: 'Uranus’ moons are named after characters of Shakespeare and Alexander Pope: Titania is the queen of the fairies in A Midsummer Night’s Dream.', fr: 'Les satellites d’Uranus portent des noms de personnages de Shakespeare et d’Alexander Pope : Titania est la reine des fées du Songe d’une nuit d’été.' }] },
+  Triton: { discovered: { en: 'William Lassell, 1846, 17 days after Neptune', fr: 'William Lassell, 1846, 17 jours après Neptune' },
+    temp: { en: '−235 °C', fr: `−235${NB}°C` }, notes: [
+    { en: 'The only big moon that goes round its planet the other way: probably a Kuiper belt body that Neptune captured.', fr: 'Le seul gros satellite qui tourne autour de sa planète dans l’autre sens : sans doute un astre de la ceinture de Kuiper capturé par Neptune.' },
+    { en: 'One of the coldest places in the solar system, yet the Voyager 2 probe saw geysers on it in 1989.', fr: 'Un des endroits les plus froids du système solaire, où la sonde Voyager 2 a pourtant vu des geysers en 1989.' }] },
+  Charon: { discovered: { en: 'James Christy and Robert Harrington, 1978', fr: 'James Christy et Robert Harrington, 1978' }, notes: [
+    { en: 'Half the size of Pluto: the two always show each other the same face.', fr: 'La moitié de la taille de Pluton : les deux se montrent toujours la même face.' },
+    { en: 'So big next to Pluto that both go around a point between them.', fr: 'Si gros à côté de Pluton que les deux tournent autour d’un point situé entre eux.' }] },
+  Dysnomia: { discovered: { en: 'Michael Brown’s team, 2005', fr: 'L’équipe de Michael Brown, 2005' }, locked: false, notes: [
+    { en: 'Named after the daughter of Eris, goddess of lawlessness.', fr: 'Elle porte le nom de la fille d’Éris, déesse de l’anarchie.' },
+    { en: 'Its orbit gave the mass of Eris: more than Pluto’s.', fr: 'Son orbite a permis de mesurer la masse d’Éris : plus grande que celle de Pluton.' }] },
+};
+
+// The main moons of each body: mean radius r [km], mean distance a [km], period P [days],
+// retro if it goes round the other way. JPL, except those of the dwarf planets beyond Neptune
+// (Brown & Schaller 2007, Brown & Butler 2018; Ragozzine & Brown 2009; Parker et al. 2016),
+// whose sizes are estimates. `ring`: inner and outer radius of the rings [km].
+const M = (en, fr, r, a, P, color, extra) => ({ name: { en, fr }, r, a, P, color, ...extra });
+const SATS = {
+  Earth: { moons: [M('Moon', 'Lune', 1737.4, 384400, 27.322, '#c9c9c9', { id: 'Moon' })], named: [] },
+  Mars: { moons: [M('Phobos', 'Phobos', 11.08, 9375, 0.3187, '#8f8378', { id: 'Phobos' }), M('Deimos', 'Déimos', 6.2, 23457, 1.2625, '#a2968a', { id: 'Deimos' })] },
+  Jupiter: { moons: [
+    M('Io', 'Io', 1821.49, 421800, 1.7627, '#e8d26a', { id: 'Io' }), M('Europa', 'Europe', 1560.8, 671100, 3.5255, '#d8cdb8', { id: 'Europa' }),
+    M('Ganymede', 'Ganymède', 2631.2, 1070400, 7.1556, '#a89c8c', { id: 'Ganymede' }), M('Callisto', 'Callisto', 2410.3, 1882700, 16.6904, '#7d7468', { id: 'Callisto' })] },
+  Saturn: { ring: [74500, 136800], moons: [
+    M('Mimas', 'Mimas', 198.2, 186000, 0.9424, '#b8b4ae'), M('Enceladus', 'Encelade', 252.1, 238400, 1.3702, '#eef2f5', { id: 'Enceladus' }),
+    M('Tethys', 'Téthys', 531.1, 295000, 1.8878, '#d6d2cb'), M('Dione', 'Dioné', 561.4, 377700, 2.7369, '#c9c5be'),
+    M('Rhea', 'Rhéa', 763.5, 527200, 4.5175, '#bdb8b0'), M('Titan', 'Titan', 2574.76, 1221900, 15.9454, '#e0a94e', { id: 'Titan' })] },
+  Uranus: { moons: [
+    M('Miranda', 'Miranda', 235.8, 129846, 1.4135, '#b9b4ad'), M('Ariel', 'Ariel', 578.9, 190929, 2.5204, '#c8c3bb'),
+    M('Umbriel', 'Umbriel', 584.7, 265986, 4.1442, '#7f7a74'), M('Titania', 'Titania', 788.9, 436298, 8.7059, '#b5aca2', { id: 'Titania' }),
+    M('Oberon', 'Obéron', 761.4, 583511, 13.4632, '#a39a90')] },
+  Neptune: { moons: [M('Triton', 'Triton', 1352.6, 354800, 5.8792, '#d9cfc6', { id: 'Triton', retro: true })] },
+  Pluto: { moons: [
+    M('Charon', 'Charon', 606, 19600, 6.3872, '#a9a5a0', { id: 'Charon' }), M('Styx', 'Styx', 5.2, 43200, 20.16, '#9c9c9c'),
+    M('Nix', 'Nix', 18, 49300, 24.85, '#b0b0b0'), M('Kerberos', 'Kerbéros', 6, 58300, 32.17, '#8e8e8e'), M('Hydra', 'Hydre', 18.5, 65200, 38.2, '#b8b8b8')] },
+  Haumea: { ring: [2252, 2322], moons: [
+    M('Namaka', 'Namaka', 85, 25657, 18.28, '#c8c8c8', { est: true }), M('Hiʻiaka', 'Hiʻiaka', 160, 49880, 49.12, '#d8d8d8', { est: true })] },
+  Makemake: { moons: [M('S/2015 (136472) 1', 'S/2015 (136472) 1', 88, 21000, 12.4, '#9a9a9a', { est: true, min: true })] },
+  Eris: { moons: [M('Dysnomia', 'Dysnomie', 350, 37350, 15.774, '#a7a7ad', { id: 'Dysnomia', est: true })] },
+};
+// The moons named on the sheet ("95, including Io, Europa, Ganymede and Callisto").
+const NAMED = { Jupiter: 4, Saturn: 1, Uranus: 2, Neptune: 1, Pluto: 1 };
 
 // Heliocentric ecliptic position [AU] from eccentric anomaly E.
 function posFromE(p, E, out) {
@@ -902,7 +1229,19 @@ function select(body) {
   for (const btn of $('bodies').children) btn.classList.toggle('active', btn.dataset.id === b.id);
   showInfo(b);
   $('info').classList.add('open');
+  fitInfo();
 }
+// The info panel ends above the controls, and scrolls if it must: on a phone, the controls
+// (fourteen bodies, the legend) would otherwise cover its last rows and its buttons.
+function fitInfo() {
+  const info = $('info'), top = info.getBoundingClientRect().top, c = $('controls').getBoundingClientRect();
+  const overlaps = c.left < info.getBoundingClientRect().right && c.right > info.getBoundingClientRect().left;
+  info.style.maxHeight = overlaps ? Math.max(140, c.top - top - 8) + 'px' : '';
+  info.style.overflowY = overlaps ? 'auto' : '';
+}
+window.addEventListener('resize', fitInfo);
+if (window.ResizeObserver) new ResizeObserver(fitInfo).observe($('controls'));
+
 function showInfo(b) {
   $('infoName').textContent = tr(b.name);
   $('infoDot').style.background = b.color;
@@ -913,7 +1252,9 @@ function showInfo(b) {
 
 let liveDist = null, liveSpeed = null;
 function buildFacts(b) {
-  const rows = [[T('diameter'), fmt(b.radiusKm * 2) + NB + 'km']];
+  // The equatorial diameter, as on the detailed sheet; the mean one for the moons.
+  const diam = SHEETS[b.id] && SHEETS[b.id].diam ? SHEETS[b.id].diam : b.radiusKm * 2;
+  const rows = [[T('diameter'), fmt(diam) + NB + 'km']];
   if (b.isSun) rows.push([T('surface'), T('surfaceVal')], [T('core'), T('coreVal')], [T('age'), T('ageVal')]);
   else if (b.isMoon) rows.push([T('parent'), tr(b.parentBody.name)], [T('period'), num(b.period, 2) + NB + unit(b.period, 'day')]);
   else {
@@ -970,6 +1311,355 @@ function setReal(on) {
   buildOrbitPaths();
   updateBodies();
   state.offset = [0, 0, 0];
+}
+
+// ───────────────────────── Detailed sheet ─────────────────────────
+// Opened from the info panel: the sheet of the selected body (SHEETS), a picture of the sizes
+// (the body, its moons and Earth at one scale), and its moons on their orbits, animated.
+const sheet = { body: null, t0: 0 };
+// French typography: no-break spaces before : ; ! ? % and inside « ».
+const frTypo = t => lang === 'fr' ? t.replace(/ ([:;!?»%])/g, NB + '$1').replace(/« /g, '«' + NB) : t;
+const trS = o => frTypo(tr(o));
+// A body's name in a sentence: {p} "la Terre" / "Earth", {P} capitalised, {de} "de la Terre",
+// "d’Uranus", {a} "à la Terre"; in English, the name alone.
+function phrase(t, b) {
+  const name = tr(b.name), withArt = lang === 'fr' && b.id === 'Earth' ? 'la Terre' : name;
+  const de = lang !== 'fr' ? name : b.id === 'Earth' ? 'de la Terre' : /^[AEIOUÉÈÊ]/.test(name) ? 'd’' + name : 'de ' + name;
+  const a = lang !== 'fr' ? name : 'à ' + withArt;
+  return t.replace('{P}', withArt.charAt(0).toUpperCase() + withArt.slice(1)).replace('{p}', withArt)
+          .replace('{de}', de).replace('{a}', a);
+}
+// "9 h 55 min", or days past two days ("58.6 days").
+function fmtRot(h) {
+  const a = Math.abs(h);
+  let s;
+  if (a < 48) {
+    let hh = Math.floor(a), mm = Math.round((a - hh) * 60);
+    if (mm === 60) { hh++; mm = 0; }
+    s = `${hh}${NB}h${NB}${String(mm).padStart(2, '0')}${NB}min`;
+  } else {
+    const d = a / 24;
+    s = `${num(d, d < 100 ? 1 : 0)}${NB}${unit(d, 'day')}`;
+  }
+  return s + (h < 0 ? T('retro') : '');
+}
+// "7 h 39 min", "88.0 days", "365.26 days", "1.88 years", "11.86 years".
+function fmtRev(d) {
+  if (d < 1) return fmtRot(d * 24);
+  if (d < 400) return `${num(d, d > 360 ? 2 : 1)}${NB}${unit(d, 'day')}`;
+  const y = d / 365.25;
+  return `${num(y, y < 100 ? 2 : 1)}${NB}${unit(y, 'year')}`;
+}
+const fmtKm = km => fmt(km) + NB + 'km';
+// The family of a body, in words.
+function familyText(b) {
+  if (b.isSun) return T('famStar');
+  if (b.isMoon) return T('famMoon');
+  if (b.type === 'rocky') return T('famRockyLong');
+  if (b.type === 'gas') return T('famGiantGas');
+  if (b.type === 'ice') return T('famGiantIce');
+  return T('famDwarfLong');
+}
+// The astre of an important moon: the simulation's own (the Moon, Io…), or one made for its sheet.
+const moonBodies = new Map();
+function moonBody(m, host) {
+  const own = BODIES.find(b => b.id === m.id);
+  if (own) return own;
+  if (!moonBodies.has(m.id)) {
+    const de = host.id === 'Earth' ? 'de la Terre' : /^[AEIOUÉÈÊ]/.test(host.name.fr) ? 'd’' + host.name.fr : 'de ' + host.name.fr;
+    moonBodies.set(m.id, { id: m.id, name: m.name, color: m.color, isMoon: true, parentBody: host,
+                           kind: { en: 'Moon of ' + host.name.en, fr: 'Satellite ' + de } });
+  }
+  return moonBodies.get(m.id);
+}
+// The moons of a planet or a dwarf planet, largest first.
+const satsOf = id => (SATS[id] ? [...SATS[id].moons].sort((a, b) => b.r - a.r) : []);
+const satName = m => tr(m.name);
+
+function moonsText(b) {
+  const list = satsOf(b.id), n = Number(b.moons) || 0;
+  if (!n) return '0';
+  const names = list.map(satName);
+  const and = lang === 'fr' ? ' et ' : ' and ';
+  const join = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + and + a[a.length - 1];
+  if (list.length === n) return `${n}${NB}: ${join(names)}`;
+  const k = NAMED[b.id] || 0;
+  return k ? `${n}, ${T('ofWhich')} ${join(names.slice(0, k))}` : String(n);
+}
+
+function sheetRows(b) {
+  const S = SHEETS[b.id] || {}, rows = [];
+  const add = (k, v) => { if (v) rows.push([T(k), v]); };
+  if (b.isSun) {
+    add('composition', trS(S.comp));
+    add('eqDiam', fmtKm(S.diam));
+    add('rotation', `${T('approx')} ${num(S.rotD, 1)}${NB}${unit(S.rotD, 'day')}`);
+    add('galaxyTrip', lang === 'fr' ? `230${NB}millions d’années` : '230 million years');
+    add('temperature', trS(S.temp));
+    add('age', T('ageVal'));
+    add('mass', lang === 'fr' ? `99,8${NB}% de celle du système solaire` : '99.8 % of the solar system’s');
+    return rows;
+  }
+  if (b.isMoon) {
+    const p = b.parentBody, m = satsOf(p.id).find(x => x.id === b.id);
+    add(p.type === 'dwarf' ? 'dwarfOf' : 'planetOf', tr(p.name));
+    add('diameter', S.diamText ? trS(S.diamText) : (m.est ? T('approx') + ' ' : '') + fmtKm(m.r * 2));
+    rows.push([phrase(T('distPlanet'), p), fmtKm(m.a)]);
+    rows.push([phrase(T('revPlanet'), p), fmtRev(m.P) + (m.retro ? T('retro') : '')]);
+    if (S.locked !== false) add('rotation', phrase(T('sameFace'), p));
+    if (S.temp) add('temperature', trS(S.temp));
+    if (S.discovered) add('discovered', tr(S.discovered));
+    return rows;
+  }
+  if (S.comp) add('composition', trS(S.comp));
+  if (S.atmo) add('atmosphere', trS(S.atmo));
+  const diam = S.diamText ? trS(S.diamText) : fmtKm(S.diam);
+  const x = S.diam / 12756;
+  add('eqDiam', b.id === 'Earth' ? diam : `${diam} (${T('timesEarth').replace('{x}', num(x, x < 10 ? 2 : 1))})`);
+  add('rotation', fmtRot(S.rotH));
+  add('revolution', fmtRev(S.revD));
+  if (S.temp) add('meanTemp', trS(S.temp));
+  add('meanDist', `${num(b.a, b.a < 10 ? 2 : 1)}${NB}${T('au')} (${fmt(b.a * AU_KM / 1e6)}${NB}${T('mkm')})`);
+  add('moonsKnown', moonsText(b));
+  add('incl', num(b.i, 1) + '°');
+  return rows;
+}
+
+function renderSheet() {
+  const b = sheet.body;
+  if (!b) return;
+  $('sheetName').textContent = tr(b.name);
+  $('sheetDot').style.background = b.color;
+  // The family, in the school unit's words (terrestrial, giant, dwarf); a moon, of which planet.
+  $('sheetKind').textContent = b.isSun || b.isMoon ? tr(b.kind) : familyText(b);
+  const dl = $('sheetFacts');
+  dl.textContent = '';
+  for (const [k, v] of sheetRows(b)) {
+    const dt = document.createElement('dt'), dd = document.createElement('dd');
+    dt.textContent = k; dd.textContent = v;
+    dl.append(dt, dd);
+  }
+  const S = SHEETS[b.id] || {};
+  const notes = (S.notes || []).map(trS);
+  if (!notes.length && b.text) notes.push(trS(b.text));
+  $('sheetNotes').innerHTML = notes.map(t => `<li>${t}</li>`).join('');
+  $('sheetSources').textContent = T('sheetSources');
+  // The system shown under "orbits": the body's own, or its planet's for a moon.
+  const host = b.isMoon ? b.parentBody : b;
+  const hasMoons = !b.isSun && satsOf(host.id).length > 0;
+  // One known moon: in the singular (Earth, Eris, Makemake).
+  const one = Number(host.moons) === 1;
+  $('orbitsTitle').textContent = !hasMoons ? T('orbitsNone')
+    : b.isMoon ? phrase(T(one ? 'orbitsSystem1' : 'orbitsSystem'), host) : T(one ? 'orbitsMoons1' : 'orbitsMoons');
+  $('orbitsTitle').hidden = b.isSun;
+  $('sheetOrbits').hidden = !hasMoons;
+  let note = '';
+  if (hasMoons) {
+    note = phrase(T(one ? 'orbitsNote1' : 'orbitsNote'), host);
+    const retro = satsOf(host.id).find(m => m.retro);
+    if (retro) note += T('retroNote').replace('{m}', satName(retro));
+    const est = satsOf(host.id).filter(m => m.est).map(satName);
+    if (est.length) note += T(est.length > 1 ? 'estNote' : 'estNote1').replace('{m}', est.join(lang === 'fr' ? ' et ' : ' and '));
+  } else if (!b.isSun) note = T('noMoon');
+  $('orbitsNote').textContent = note;
+  $('orbitsNote').hidden = b.isSun;
+  // A moon: back to its planet's sheet. A planet: its important moons' sheets.
+  const up = $('sheetUp');
+  up.hidden = !b.isMoon;
+  if (b.isMoon) { up.textContent = T('backTo').replace('{p}', tr(host.name)); up.title = phrase(T('backTitle'), host); }
+  const box = $('sheetMoons');
+  box.textContent = '';
+  const linked = b.isMoon ? [] : (SATS[b.id] ? SATS[b.id].moons.filter(m => m.id) : []);
+  if (linked.length) {
+    box.append(T('moonSheets'));
+    for (const m of linked) {
+      const btn = document.createElement('button'), dot = document.createElement('span');
+      btn.type = 'button'; dot.className = 'dot'; dot.style.background = m.color;
+      btn.append(dot, satName(m));
+      btn.onclick = () => showSheet(moonBody(m, b));
+      box.append(btn);
+    }
+  }
+  drawSizes();
+}
+
+// Shows the sheet of a body: the selected one, or a moon's from its planet's, and back.
+function showSheet(b) {
+  sheet.body = b;
+  sheet.t0 = performance.now();
+  $('sheet').hidden = $('sheetBack').hidden = false;
+  renderSheet();
+  $('sheet').scrollTop = 0;
+  $('sheetTitle').focus({ preventScroll: true });
+}
+const openSheet = () => showSheet(state.selected);
+function closeSheet() {
+  if ($('sheet').hidden) return;
+  $('sheet').hidden = $('sheetBack').hidden = true;
+  sheet.body = null;
+  $('sheetBtn').focus({ preventScroll: true });
+}
+
+// A canvas sized to its box, for crisp drawing; returns its context and size in CSS px.
+function fitCanvas(c) {
+  const w = c.clientWidth, h = c.clientHeight, d = Math.min(window.devicePixelRatio || 1, 2);
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(h * d)) { c.width = Math.round(w * d); c.height = Math.round(h * d); }
+  const g = c.getContext('2d');
+  g.setTransform(d, 0, 0, d, 0, 0);
+  return { g, w, h };
+}
+
+// A body as a lit sphere: its colour, Jupiter's and Saturn's bands, Saturn's rings.
+function sphere(g, x, y, r, color, opts = {}) {
+  // Squashed (Haumea's egg shape): the same drawing, flattened.
+  if (opts.squash) {
+    g.save(); g.translate(x, y); g.scale(1, opts.squash);
+    sphere(g, 0, 0, r, color, { ...opts, squash: 0 });
+    g.restore();
+    return;
+  }
+  if (opts.ring && r > 3) {
+    g.save();
+    g.strokeStyle = 'rgba(214,196,150,0.75)'; g.lineWidth = Math.max(1, r * 0.22);
+    g.beginPath(); g.ellipse(x, y, r * 1.85, r * 0.5, -0.35, 0, TAU); g.stroke();
+    g.restore();
+  }
+  g.fillStyle = color;
+  g.beginPath(); g.arc(x, y, Math.max(r, 0.8), 0, TAU); g.fill();
+  if (r > 3) {
+    g.save();
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.clip();
+    if (opts.bands) {
+      g.fillStyle = 'rgba(120,70,30,0.28)';
+      for (const k of [-0.62, -0.28, 0.08, 0.42]) g.fillRect(x - r, y + k * r, r * 2, r * 0.16);
+    }
+    const lg = g.createRadialGradient(x - r * 0.45, y - r * 0.45, r * 0.05, x - r * 0.45, y - r * 0.45, r * 1.9);
+    lg.addColorStop(0, 'rgba(255,255,255,0.35)'); lg.addColorStop(0.45, 'rgba(0,0,0,0)'); lg.addColorStop(1, 'rgba(0,0,0,0.7)');
+    g.fillStyle = lg; g.fillRect(x - r, y - r, r * 2, r * 2);
+    g.restore();
+  }
+}
+
+// The sizes: the body, its biggest moons, and Earth (and the Moon) to compare, at one scale.
+function sizeList(b) {
+  const P = id => PLANETS.find(p => p.id === id), E = P('Earth');
+  const item = (name, km, color, opts) => ({ name, km, color, opts: opts || {} });
+  const earth = item(T('earthRef'), 12756, E.color), moon = item(T('moonRef'), 3474.8, '#c9c9c9');
+  if (b.isSun) {
+    const J = P('Jupiter');
+    return [item(tr(b.name), SHEETS.Sun.diam, b.color, { sun: true }), item(tr(J.name), 142984, J.color, { bands: true }), earth];
+  }
+  if (b.isMoon) {
+    const m = satsOf(b.parentBody.id).find(x => x.id === b.id), list = [item(tr(b.name), m.r * 2, b.color)];
+    if (b.id !== 'Moon') list.push(moon);
+    if (m.r * 2 > 4000) { const Me = P('Mercury'); list.push(item(tr(Me.name), 4879, Me.color)); }
+    list.push(earth);
+    return list;
+  }
+  const S = SHEETS[b.id];
+  const list = [item(tr(b.name), S.diam, b.color, { bands: b.bands, ring: b.rings, squash: b.id === 'Haumea' ? 1704 / 2322 : 0 })];
+  for (const m of satsOf(b.id).slice(0, 6)) list.push(item(satName(m), m.r * 2, m.color));
+  if (b.id !== 'Earth') {
+    if (b.type === 'dwarf' || b.type === 'rocky') list.push(moon);
+    list.push(earth);
+  }
+  return list;
+}
+
+function drawSizes() {
+  const b = sheet.body;
+  if (!b) return;
+  const { g, w, h } = fitCanvas($('sheetSizes'));
+  g.clearRect(0, 0, w, h);
+  const list = sizeList(b), pad = 12, gap = 10, room = w - 2 * pad;
+  g.font = '12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top';
+  const labels = list.map(it => g.measureText(it.name).width + 8);
+  // Names on one line if they fit side by side, else on two heights, alternately.
+  const sumLabels = labels.reduce((a, x) => a + x, 0) + gap * (list.length - 1);
+  const stagger = sumLabels > room * 0.8;
+  const labelH = stagger ? 32 : 20;
+  const maxKm = Math.max(...list.map(x => x.km));
+  // Each body has a place as wide as itself, and at least as wide as its name (half, when the
+  // names alternate); the biggest is as tall as the box allows, the row as wide.
+  const slot = (it, i, k) => Math.max(it.km * k, 3, stagger ? labels[i] / 2 : labels[i]);
+  let k = (h - labelH - 2 * pad) / maxKm;
+  const width = kk => list.reduce((a, it, i) => a + slot(it, i, kk), 0) + gap * (list.length - 1);
+  while (width(k) > room && k > 1e-9) k *= 0.95;
+  let x = (w - width(k)) / 2, tiny = false;
+  const base = h - labelH - pad / 2;
+  list.forEach((it, i) => {
+    const sw = slot(it, i, k), r = it.km * k / 2, cx = x + sw / 2;
+    if (r < 1.5) tiny = true;
+    const cy = base - Math.max(r, 1.5) - 2;
+    if (it.opts.sun) {
+      const gg = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+      gg.addColorStop(0, '#fffbe6'); gg.addColorStop(0.55, '#ffd75e'); gg.addColorStop(1, '#ff9a1f');
+      g.fillStyle = gg; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
+    } else {
+      sphere(g, cx, cy, Math.max(r, 1.5), it.color, it.opts);
+    }
+    g.fillStyle = i === 0 ? '#ffc857' : 'rgba(232,236,245,0.85)';
+    g.fillText(it.name, cx, base + 4 + (stagger && i % 2 ? 14 : 0));
+    x += sw + gap;
+  });
+  $('sizesNote').textContent = T(tiny ? 'sizesNoteTiny' : 'sizesNote');
+}
+
+// The moons on their orbits, seen from above, animated: the fastest makes a lap in 6 s.
+function drawOrbitsPanel(now) {
+  const b = sheet.body;
+  if (!b || b.isSun) return;
+  const host = b.isMoon ? b.parentBody : b, sys = SATS[host.id];
+  if (!sys) return;
+  const c = $('sheetOrbits');
+  if (c.hidden) return;
+  const { g, w, h } = fitCanvas(c);
+  g.clearRect(0, 0, w, h);
+  const moons = sys.moons, cx = w / 2, cy = h / 2;
+  const aMax = Math.max(...moons.map(m => m.a));
+  const k = (Math.min(w, h) / 2 - 26) / aMax;            // px per km
+  const Pmin = Math.min(...moons.map(m => m.P));
+  const t = (now - sheet.t0) / 6000;                     // laps of the fastest moon
+  // Orbits.
+  g.lineWidth = 1;
+  for (const m of moons) {
+    g.strokeStyle = m.id && m.id === b.id ? 'rgba(255,200,87,0.7)' : 'rgba(150,170,210,0.28)';
+    g.beginPath(); g.arc(cx, cy, m.a * k, 0, TAU); g.stroke();
+  }
+  // Rings, to scale.
+  if (sys.ring) {
+    g.fillStyle = host.id === 'Saturn' ? 'rgba(214,196,150,0.35)' : 'rgba(200,200,200,0.35)';
+    g.beginPath(); g.arc(cx, cy, Math.max(sys.ring[1] * k, 2), 0, TAU);
+    g.arc(cx, cy, Math.max(sys.ring[0] * k, 1), 0, TAU, true); g.fill();
+  }
+  // The body, to scale.
+  const S = SHEETS[host.id];
+  sphere(g, cx, cy, Math.max(S.diam / 2 * k, 2.5), host.color, { bands: host.bands });
+  // The moons, and where each is drawn, for a touch to find it.
+  g.font = '11.5px system-ui, sans-serif'; g.textBaseline = 'middle';
+  sheet.hits = [];
+  moons.forEach((m, i) => {
+    const ang = (i * 2.4) + (m.retro ? -1 : 1) * TAU * t * Pmin / m.P;
+    const x = cx + m.a * k * Math.cos(ang), y = cy - m.a * k * Math.sin(ang);
+    const hl = m.id && m.id === b.id;
+    const r = Math.max(m.r * k, hl ? 4.5 : 3);
+    sheet.hits.push({ x, y, m, host });
+    sphere(g, x, y, r, m.color);
+    if (hl) { g.strokeStyle = '#ffc857'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r + 3, 0, TAU); g.stroke(); }
+    const label = satName(m), lw = g.measureText(label).width;
+    const right = x + r + 5 + lw < w - 4;
+    g.textAlign = right ? 'left' : 'right';
+    g.fillStyle = hl ? '#ffc857' : 'rgba(225,230,242,0.85)';
+    g.fillText(label, right ? x + r + 5 : x - r - 5, y);
+  });
+  // A scale bar: a round distance, about a quarter of the width.
+  const want = w / 4 / k, p10 = Math.pow(10, Math.floor(Math.log10(want)));
+  const step = [1, 2, 5, 10].map(f => f * p10).reduce((best, v) => Math.abs(v - want) < Math.abs(best - want) ? v : best);
+  const L = step * k, x0 = 12, y0 = h - 14;
+  g.strokeStyle = 'rgba(232,236,245,0.7)'; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(x0, y0 - 4); g.lineTo(x0, y0); g.lineTo(x0 + L, y0); g.lineTo(x0 + L, y0 - 4); g.stroke();
+  g.fillStyle = 'rgba(232,236,245,0.8)'; g.textAlign = 'left'; g.textBaseline = 'bottom';
+  g.fillText(fmtKm(step), x0, y0 - 5);
 }
 
 // ───────────────────────── Camera moves ─────────────────────────
@@ -1266,6 +1956,7 @@ function setLang(l) {
   lb.textContent = T('langBtn'); lb.title = T('langLabel'); lb.setAttribute('aria-label', T('langLabel'));
   setSpeed();
   showInfo(state.selected);
+  if (sheet.body) renderSheet();
   if (lesson.on) { renderLesson(); updateViewCenter(); }
   Site.lang = l;
   langListeners.forEach(fn => fn(l));
@@ -1283,6 +1974,26 @@ $('lessonPrev').onclick = () => goStep(lesson.step - 1);
 $('lessonNext').onclick = () => lesson.step === LESSON.length - 1 ? closeLesson() : goStep(lesson.step + 1);
 window.addEventListener('hashchange', () => location.hash === '#orbit' ? openLesson() : closeLesson());
 $('close').onclick = () => $('info').classList.remove('open');
+$('sheetBtn').onclick = openSheet;
+$('sheetClose').onclick = closeSheet;
+$('sheetUp').onclick = () => { if (sheet.body && sheet.body.isMoon) showSheet(sheet.body.parentBody); };
+// A moon touched in the animation opens its sheet, if it has one.
+function moonAt(e) {
+  const r = $('sheetOrbits').getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  let best = null, bd = 18 * 18;
+  for (const h of sheet.hits || []) {
+    const d = (h.x - x) ** 2 + (h.y - y) ** 2;
+    if (h.m.id && d < bd) { bd = d; best = h; }
+  }
+  return best;
+}
+$('sheetOrbits').addEventListener('click', e => {
+  const h = moonAt(e);
+  if (h && sheet.body && !(sheet.body.isMoon && sheet.body.id === h.m.id)) showSheet(moonBody(h.m, h.host));
+});
+$('sheetOrbits').addEventListener('pointermove', e => { $('sheetOrbits').classList.toggle('pick', !!moonAt(e)); });
+$('sheetBack').onclick = closeSheet;
+window.addEventListener('resize', () => { if (sheet.body) drawSizes(); });
 $('zoomTo').onclick = () => {
   const b = state.selected;
   state.dist = Math.max(0.02, F * b.drawR * sizeK() / (b.isSun ? 90 : b.isMoon ? 14 : 45));
@@ -1296,7 +2007,7 @@ window.addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
   if (e.code === 'Space') { e.preventDefault(); setPlaying(!state.playing); }
   else if (e.key === 'r' || e.key === 'R') setDir(-state.dir);
-  else if (e.key === 'Escape') { if (lesson.on) closeLesson(); else resetView(); }
+  else if (e.key === 'Escape') { if (sheet.body) closeSheet(); else if (lesson.on) closeLesson(); else resetView(); }
   else if (lesson.on && e.target.type !== 'range' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const n = lesson.step + (e.key === 'ArrowRight' ? 1 : -1);
     if (n >= 0 && n < LESSON.length) goStep(n);
@@ -1384,6 +2095,7 @@ function frame(now) {
   render();
   $('date').textContent = formatDate(state.days);
   updateLiveFacts();
+  if (sheet.body) drawOrbitsPanel(now);
   const live = lesson.on && LESSON[lesson.step].live;
   if (live) {
     const t = live();
