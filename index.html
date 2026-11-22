@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Solar System</title>
-<meta name="description" content="The Sun, the planets and their moons on their real orbits: an interactive simulation of the solar system.">
+<meta name="description" content="The Sun, the planets, the dwarf planets and their moons on their real orbits: an interactive simulation of the solar system.">
 <style>
   :root {
     --panel: rgba(14, 18, 30, 0.78);
@@ -62,6 +62,20 @@
   button:hover, label.toggle:hover { background: rgba(255, 255, 255, 0.14); }
   button.active { border-color: var(--accent); color: var(--accent); }
   button .dot { width: 9px; height: 9px; border-radius: 50%; }
+  /* The three families of planets, by the colour of their buttons. */
+  button.fam-rocky { background: rgba(214, 138, 74, 0.2); border-color: rgba(214, 138, 74, 0.45); }
+  button.fam-giant { background: rgba(84, 140, 232, 0.2); border-color: rgba(84, 140, 232, 0.45); }
+  button.fam-dwarf { background: rgba(176, 150, 220, 0.18); border-color: rgba(176, 150, 220, 0.42); }
+  button.fam-rocky:hover { background: rgba(214, 138, 74, 0.34); }
+  button.fam-giant:hover { background: rgba(84, 140, 232, 0.34); }
+  button.fam-dwarf:hover { background: rgba(176, 150, 220, 0.32); }
+  button.fam-rocky.active, button.fam-giant.active, button.fam-dwarf.active { border-color: var(--accent); }
+  #families { justify-content: center; gap: 4px 12px; color: var(--muted); font-size: 12px; margin-top: -2px; }
+  #families span { display: inline-flex; align-items: center; gap: 5px; }
+  #families i { width: 18px; height: 10px; border-radius: 3px; border: 1px solid; }
+  #families .fam-rocky { background: rgba(214, 138, 74, 0.35); border-color: rgba(214, 138, 74, 0.7); }
+  #families .fam-giant { background: rgba(84, 140, 232, 0.35); border-color: rgba(84, 140, 232, 0.7); }
+  #families .fam-dwarf { background: rgba(176, 150, 220, 0.32); border-color: rgba(176, 150, 220, 0.65); }
   label.toggle input { accent-color: var(--accent); margin: 0; }
   #play { min-width: 40px; justify-content: center; }
   #speed { flex: 1; min-width: 120px; accent-color: var(--accent); }
@@ -101,7 +115,7 @@
     button, label.toggle { padding: 5px 8px; font-size: 13px; }
     #lesson { top: 8px; right: 8px; width: calc(100vw - 16px); max-height: 46vh; padding: 12px 14px; }
     #lesson p { font-size: 13px; }
-    body.lesson #topLeft, body.lesson #bodies { display: none; }
+    body.lesson #topLeft, body.lesson #bodies, body.lesson #families { display: none; }
   }
 </style>
 </head>
@@ -141,6 +155,12 @@
 
 <div id="controls" class="panel">
   <div class="row" id="bodies"></div>
+  <div class="row" id="families">
+    <span data-i18n="famLabel">Planets:</span>
+    <span><i class="fam-rocky"></i><span data-i18n="famRocky">terrestrial</span></span>
+    <span><i class="fam-giant"></i><span data-i18n="famGiant">giant</span></span>
+    <span><i class="fam-dwarf"></i><span data-i18n="famDwarf">dwarf</span></span>
+  </div>
   <div class="row">
     <button id="play" data-i18n-title="playTitle" title="Play / pause (Space)">❚❚</button>
     <button id="reverse" data-i18n="reverse" data-i18n-title="reverseTitle" title="Reverse time (R)">⇄ Reverse</button>
@@ -189,6 +209,7 @@ const STR = {
     realTitle: 'Off: distances are compressed so every planet fits on screen',
     reset: 'Reset view', resetTitle: 'Reset camera (Esc)',
     langBtn: 'FR', langLabel: 'Passer en français',
+    famLabel: 'Planets:', famRocky: 'terrestrial', famGiant: 'giant', famDwarf: 'dwarf',
     diameter: 'Diameter', surface: 'Surface', surfaceVal: '5,500 °C', core: 'Core', coreVal: '15 million °C',
     age: 'Age', ageVal: '4.6 billion years', parent: 'Orbits', period: 'Orbital period', dayLen: 'Day length',
     knownMoons: 'Known moons', distSun: 'Distance from Sun', orbSpeed: 'Orbital speed', incl: 'Orbit inclination',
@@ -218,6 +239,7 @@ const STR = {
     realTitle: `Décoché${NB}: les distances sont réduites pour que toutes les planètes tiennent à l’écran`,
     reset: 'Vue de départ', resetTitle: 'Revenir à la vue de départ (Échap)',
     langBtn: 'EN', langLabel: 'Switch to English',
+    famLabel: `Planètes${NB}:`, famRocky: 'telluriques', famGiant: 'joviennes', famDwarf: 'naines',
     diameter: 'Diamètre', surface: 'Surface', surfaceVal: `5${NB}500${NB}°C`, core: 'Centre', coreVal: `15${NB}millions de °C`,
     age: 'Âge', ageVal: `4,6${NB}milliards d’années`, parent: 'Planète', period: 'Période orbitale', dayLen: 'Durée du jour',
     knownMoons: 'Lunes connues', distSun: 'Distance au Soleil', orbSpeed: 'Vitesse orbitale', incl: 'Inclinaison de l’orbite',
@@ -279,17 +301,36 @@ const PLANETS = [
     text: { en: 'Famous for its rings of ice and rock, Saturn is the least dense planet — it would float in water.',
             fr: 'Célèbre pour ses anneaux de glace et de roche, Saturne est la planète la moins dense — elle flotterait sur l’eau.' } },
   { id: 'Uranus',  name: { en: 'Uranus', fr: 'Uranus' }, color: '#9fdde0', radiusKm: 25362, a: 19.18916, e: 0.04726, i: 0.773,  L: 313.238, w: 170.954, O: 74.017,  period: 30685.4,
-    type: 'ice', day: [17.2, 'hour'], moons: '29',
+    type: 'ice', day: [17.2, 'hour'], moons: '28',
     text: { en: 'An ice giant tipped on its side, rolling around the Sun with an axial tilt of 98°.',
             fr: 'Une géante de glace couchée sur le côté, qui roule autour du Soleil avec un axe penché de 98°.' } },
   { id: 'Neptune', name: { en: 'Neptune', fr: 'Neptune' }, color: '#4a6fe0', radiusKm: 24622, a: 30.06992, e: 0.00859, i: 1.770,  L: -55.120, w: 44.965,  O: 131.784, period: 60189,
     type: 'ice', day: [16.1, 'hour'], moons: '16',
     text: { en: 'The most distant planet, with the fastest winds in the solar system — over 2,000 km/h.',
             fr: `La planète la plus éloignée, avec les vents les plus rapides du système solaire — plus de 2${NB}000${NB}km/h.` } },
+  // The five dwarf planets recognised by the IAU, by distance from the Sun. Ceres, Haumea,
+  // Makemake and Eris: elements from JPL's Small-Body Database, brought back to J2000.
+  { id: 'Ceres',   name: { en: 'Ceres', fr: 'Cérès' }, color: '#9a958c', radiusKm: 470,   a: 2.76555,  e: 0.07969, i: 10.588, L: 158.746, w: 153.543, O: 80.249,  period: 1679.9,
+    type: 'dwarf', day: [9.1, 'hour'], moons: '0',
+    text: { en: 'The largest body in the asteroid belt, between Mars and Jupiter, and the only dwarf planet close to the Sun. Its bright spots are salt left by water from inside.',
+            fr: 'Le plus gros astre de la ceinture d’astéroïdes, entre Mars et Jupiter, et la seule planète naine proche du Soleil. Ses taches brillantes sont du sel laissé par de l’eau venue de l’intérieur.' } },
   { id: 'Pluto',   name: { en: 'Pluto', fr: 'Pluton' }, color: '#c2a892', radiusKm: 1188,  a: 39.48212, e: 0.24883, i: 17.140, L: 238.929, w: 224.069, O: 110.304, period: 90560,
     type: 'dwarf', day: [6.4, 'day'], moons: '5',
     text: { en: 'A dwarf planet of the Kuiper belt on a tilted, eccentric orbit that sometimes brings it closer than Neptune.',
             fr: 'Une planète naine de la ceinture de Kuiper. Son orbite penchée et allongée l’amène parfois plus près du Soleil que Neptune.' } },
+  // Haumea is egg-shaped (about 2,320 × 1,700 × 1,030 km): its diameter is that of a sphere of the same volume.
+  { id: 'Haumea',  name: { en: 'Haumea', fr: 'Hauméa' }, color: '#e4e0d8', radiusKm: 798,   a: 43.06029, e: 0.19444, i: 28.208, L: 192.008, w: 2.477,   O: 121.786, period: 103208,
+    type: 'dwarf', day: [3.9, 'hour'], moons: '2',
+    text: { en: 'It spins so fast — a day lasts 4 hours — that it has stretched into the shape of a flattened egg, about 2,300 km long. It has two moons and a ring.',
+            fr: `Elle tourne si vite sur elle-même — une journée y dure 4${NB}heures — qu’elle s’est allongée en forme d’œuf aplati, d’environ 2${NB}300${NB}km de long. Elle a deux lunes et un anneau.` } },
+  { id: 'Makemake', name: { en: 'Makemake', fr: 'Makémaké' }, color: '#c9866a', radiusKm: 715, a: 45.57093, e: 0.15889, i: 29.028, L: 155.390, w: 16.387,  O: 79.295,  period: 112365,
+    type: 'dwarf', day: [22.8, 'hour'], moons: '1',
+    text: { en: 'A frozen dwarf planet of the Kuiper belt, covered in methane ice. It is named after the creator god of Rapa Nui, Easter Island.',
+            fr: 'Une planète naine gelée de la ceinture de Kuiper, couverte de glace de méthane. Elle porte le nom du dieu créateur de Rapa Nui, l’île de Pâques.' } },
+  { id: 'Eris',    name: { en: 'Eris', fr: 'Éris' }, color: '#dfe3ea', radiusKm: 1163,  a: 67.93395, e: 0.43824, i: 43.926, L: 21.578,  w: 186.800, O: 36.005,  period: 204517,
+    type: 'dwarf', day: [15.8, 'day'], moons: '1',
+    text: { en: 'Almost as big as Pluto, but more massive. Its discovery in 2005 led astronomers to decide what a planet is — and Pluto became a dwarf planet.',
+            fr: 'Presque aussi grande que Pluton, mais plus massive. Sa découverte, en 2005, a poussé les astronomes à définir ce qu’est une planète — et Pluton est devenue une planète naine.' } },
 ];
 
 // Moons: orbit radius is in multiples of the parent's drawn radius (not to scale).
@@ -336,6 +377,8 @@ for (const p of PLANETS) {
   p.pos = [0, 0, 0];
   p.r = p.a;
   p.kind = KINDS[p.type];
+  // Its family, for the colour of its buttons: terrestrial, giant (gas or ice), dwarf.
+  p.family = p.type === 'rocky' ? 'rocky' : p.type === 'dwarf' ? 'dwarf' : 'giant';
 }
 SUN.drawR = 0.28; SUN.minPx = 4; SUN.pos = [0, 0, 0];
 for (const m of MOONS) {
@@ -507,6 +550,7 @@ function traceOrbit(pts, keep) {
 function drawOrbits() {
   const focus = lesson.on && lesson.focus;
   PLANETS.forEach((p, idx) => {
+    if (absent(p)) return;
     const pts = orbitPaths[idx], lit = focus && focus.includes(p.id);
     ctx.strokeStyle = p.color;
     ctx.lineWidth = lit ? 2 : 1;
@@ -526,9 +570,12 @@ function drawOrbits() {
 }
 
 // When a lesson step is about some orbits only, the other bodies and the asteroid belt are
-// dimmed, and left unnamed.
-const narrow = () => lesson.on && lesson.focus && lesson.focus.length < PLANETS.length;
+// dimmed, and left unnamed. The lesson is about the planets and Pluto (LESSON_SET): the other
+// dwarf planets, on orbits tilted up to 44°, would belie "the solar system is nearly flat";
+// they stay out of the lesson's view, unless a step shows them (step 5, the tilted orbits).
+const narrow = () => lesson.on && lesson.focus && lesson.focus.length < LESSON_SET.length;
 const faded = b => narrow() && !b.isSun && !lesson.focus.includes(b.isMoon ? b.parentBody.id : b.id);
+const absent = b => lesson.on && lesson.focus && b.type === 'dwarf' && !LESSON_SET.includes(b.id) && !lesson.focus.includes(b.id);
 
 // The plane of an orbit, filled in: a flat disc that thins to a line when seen edge-on.
 function drawPlanes() {
@@ -758,6 +805,7 @@ function render() {
   const k = sizeK(), visible = [];
   for (const b of BODIES) {
     b.onScreen = false;
+    if (absent(b)) continue;
     if (b.isMoon) {
       if (!state.moons) continue;
       const par = b.parentBody;
@@ -897,6 +945,7 @@ function updateLiveFacts() {
 for (const b of [SUN, ...PLANETS]) {
   const btn = document.createElement('button');
   btn.dataset.id = b.id;
+  if (b.family) btn.classList.add('fam-' + b.family);
   const dot = document.createElement('span'), label = document.createElement('span');
   dot.className = 'dot'; dot.style.background = b.color;
   btn.append(dot, label);
@@ -975,7 +1024,9 @@ const planet = id => PLANETS.find(p => p.id === id);
 // Farthest point of an orbit from the Sun, in compressed distances.
 const reach = p => Math.sqrt(p.a) * (1 + p.e);
 const deg = d => d * D2R;
-const ALL = PLANETS.map(p => p.id);
+// The bodies of the lesson: the eight planets, and Pluto.
+const LESSON_SET = PLANETS.filter(p => p.type !== 'dwarf' || p.id === 'Pluto').map(p => p.id);
+const ALL = LESSON_SET;
 // The orbits to choose from in step 5, most tilted first (Earth's is the reference).
 const TILTED = PLANETS.filter(p => p.id !== 'Earth').sort((a, b) => b.i - a.i);
 
@@ -1090,10 +1141,10 @@ const LESSON = [
   {
     title: { en: 'Tilted orbits', fr: 'Des orbites penchées' },
     text: {
-      en: ['The other planets’ orbits are slightly tilted with respect to the ecliptic. That angle is called the orbit’s <b>inclination</b>. Earth’s is 0°, since the ecliptic is the plane of its orbit.',
+      en: ['The other planets’ orbits are slightly tilted with respect to the ecliptic. That angle is called the orbit’s <b>inclination</b>. Earth’s is 0°, since the ecliptic is the plane of its orbit. The dwarf planets’ orbits are often tilted much more: up to 44° for Eris.',
            'A tilted orbit spends half of each lap above the ecliptic (solid line) and the other half below it (dashed). It crosses the ecliptic at two points, the <b>nodes</b> (white dots).',
            'Pick an orbit:'],
-      fr: [`Les orbites des autres planètes sont un peu penchées par rapport à l’écliptique. Cet angle s’appelle l’<b>inclinaison</b> de l’orbite. Celle de la Terre vaut 0°, puisque l’écliptique est le plan de son orbite.`,
+      fr: [`Les orbites des autres planètes sont un peu penchées par rapport à l’écliptique. Cet angle s’appelle l’<b>inclinaison</b> de l’orbite. Celle de la Terre vaut 0°, puisque l’écliptique est le plan de son orbite. Celles des planètes naines le sont souvent bien plus${NB}: jusqu’à 44° pour Éris.`,
            `Une orbite penchée passe une moitié du tour au-dessus de l’écliptique (trait plein) et l’autre moitié en dessous (pointillés). Elle traverse l’écliptique en deux points, les <b>nœuds</b> (les ronds blancs).`,
            `Choisis une orbite${NB}:`],
     },
@@ -1157,7 +1208,7 @@ function renderLesson() {
   if (s.pick) {
     for (const p of TILTED) {
       const b = document.createElement('button'), dot = document.createElement('span');
-      b.type = 'button'; b.dataset.id = p.id;
+      b.type = 'button'; b.dataset.id = p.id; b.classList.add('fam-' + p.family);
       dot.className = 'dot'; dot.style.background = p.color;
       b.append(dot, `${tr(p.name)} ${num(p.i, 1)}°`);
       b.onclick = () => pickOrbit(p.id);
