@@ -385,15 +385,15 @@ const PLANETS = [
     text: { en: 'A cold desert world, home to Olympus Mons — the tallest volcano in the solar system.',
             fr: 'Un désert glacé, où se dresse l’Olympus Mons — le plus haut volcan du système solaire.' } },
   { id: 'Jupiter', name: { en: 'Jupiter', fr: 'Jupiter' }, of: 'de Jupiter', color: '#d9b48a', radiusKm: 69911, a: 5.20289,  e: 0.04839, i: 1.304,  L: 34.396,  w: 14.728,  O: 100.474, period: 4332.589, bands: true,
-    type: 'gas', day: [9.9, 'hour'], moons: '95',
+    type: 'gas', day: [9.9, 'hour'], moons: '115',
     text: { en: 'More massive than all the other planets combined. Its Great Red Spot is a storm wider than Earth.',
             fr: 'Plus massive que toutes les autres planètes réunies. Sa Grande Tache rouge est une tempête plus large que la Terre.' } },
   { id: 'Saturn',  name: { en: 'Saturn', fr: 'Saturne' }, of: 'de Saturne', color: '#e4cf9c', radiusKm: 58232, a: 9.53668,  e: 0.05386, i: 2.486,  L: 49.954,  w: 92.599,  O: 113.662, period: 10759.22, bands: true, rings: true,
-    type: 'gas', day: [10.7, 'hour'], moons: '274',
+    type: 'gas', day: [10.7, 'hour'], moons: '293',
     text: { en: 'Famous for its rings of ice and rock, Saturn is the least dense planet — it would float in water.',
             fr: 'Célèbre pour ses anneaux de glace et de roche, Saturne est la planète la moins dense — elle flotterait sur l’eau.' } },
   { id: 'Uranus',  name: { en: 'Uranus', fr: 'Uranus' }, color: '#9fdde0', radiusKm: 25362, a: 19.18916, e: 0.04726, i: 0.773,  L: 313.238, w: 170.954, O: 74.017,  period: 30685.4,
-    type: 'ice', day: [17.2, 'hour'], moons: '28',
+    type: 'ice', day: [17.2, 'hour'], moons: '29',
     text: { en: 'An ice giant tipped on its side, rolling around the Sun with an axial tilt of 98°.',
             fr: 'Une géante de glace couchée sur le côté, qui roule autour du Soleil avec un axe penché de 98°.' } },
   { id: 'Neptune', name: { en: 'Neptune', fr: 'Neptune' }, color: '#4a6fe0', radiusKm: 24622, a: 30.06992, e: 0.00859, i: 1.770,  L: -55.120, w: 44.965,  O: 131.784, period: 60189,
@@ -715,7 +715,7 @@ const SATS = {
   Makemake: { moons: [M('S/2015 (136472) 1', 'S/2015 (136472) 1', 88, 21000, 12.4, '#9a9a9a', { est: true, min: true })] },
   Eris: { moons: [M('Dysnomia', 'Dysnomie', 350, 37350, 15.774, '#a7a7ad', { id: 'Dysnomia', est: true })] },
 };
-// The moons named on the sheet ("95, including Io, Europa, Ganymede and Callisto").
+// The moons named on the sheet ("115, including Io, Europa, Ganymede and Callisto").
 const NAMED = { Jupiter: 4, Saturn: 1, Uranus: 2, Neptune: 1, Pluto: 1 };
 
 // Heliocentric ecliptic position [AU] from eccentric anomaly E.
