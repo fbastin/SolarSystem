@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solar System</title>
 <meta name="description" content="The Sun, the planets, the dwarf planets and their moons on their real orbits: an interactive simulation of the solar system.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Solar System">
+<meta property="og:description" content="The Sun, the planets, the dwarf planets and their moons on their real orbits: an interactive simulation of the solar system.">
+<meta property="og:image" content="https://fbastin.github.io/SolarSystem/screenshot.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060c'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='14' fill='none' stroke='%234f8fdc' stroke-opacity='.55' stroke-width='2' transform='rotate(-22 32 32)'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffc857'/%3E%3Ccircle cx='51' cy='24' r='4' fill='%234f8fdc'/%3E%3C/svg%3E">
 <style>
   :root {
     --panel: rgba(14, 18, 30, 0.78);
@@ -144,6 +150,8 @@
   }
   body.lesson #lesson { display: block; }
   body.lesson #info { display: none; }
+  #lessonTabs { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 30px 10px 0; }
+  #lessonTabs button { padding: 3px 8px; font-size: 12px; }
   #lessonStep { color: var(--accent); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 4px; }
   #lesson h2 { margin: 0 0 8px; padding-right: 28px; font-size: 18px; outline: none; }
   #lesson p { margin: 0 0 9px; color: #c6cde0; font-size: 13.5px; line-height: 1.5; }
@@ -223,6 +231,11 @@
 
 <div id="lesson" class="panel" role="region" aria-labelledby="lessonTitle">
   <button id="lessonClose" type="button" data-i18n-title="lessonClose" title="Close the lesson" aria-label="Close the lesson">✕</button>
+  <div id="lessonTabs" role="tablist">
+    <button type="button" data-lesson="orbit" role="tab" data-i18n="tabOrbit">Orbits</button>
+    <button type="button" data-lesson="scale" role="tab" data-i18n="tabScale">Distances</button>
+    <button type="button" data-lesson="kepler" role="tab" data-i18n="tabKepler">Speed</button>
+  </div>
   <div id="lessonStep"></div>
   <h2 id="lessonTitle" tabindex="-1"></h2>
   <div id="lessonText"></div>
@@ -314,14 +327,20 @@ const STR = {
     approx: 'about', temperature: 'Temperature', moonSheets: 'Sheets of its moons:', backTo: '← {p}', backTitle: 'Back to the sheet of {p}',
     diameter: 'Diameter', surface: 'Surface', surfaceVal: '5,500 °C', core: 'Core', coreVal: '15 million °C',
     age: 'Age', ageVal: '4.6 billion years', parent: 'Orbits', period: 'Orbital period', dayLen: 'Day length',
-    knownMoons: 'Known moons', distSun: 'Distance from Sun', orbSpeed: 'Orbital speed', incl: 'Orbit inclination',
+    knownMoons: 'Known moons', distSun: 'Distance from Sun', distEarth: 'Distance from Earth', lightTime: 'Sunlight travel time', lightSuffix: 'light', orbSpeed: 'Orbital speed', incl: 'Orbit inclination',
     hour: 'hours', hours: 'hours', day: 'days', days: 'days', year: 'years', years: 'years',
     retro: ' (retrograde)', au: 'AU', mkm: 'M km',
     months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    lessonBtn: 'Lesson: orbits', lessonBtnTitle: 'A step-by-step lesson: what an orbit is, the plane of an orbit, and the seasons',
+    lessonBtn: 'Lessons', lessonBtnTitle: 'Step-by-step interactive lessons: orbits, distances & light, and orbital speed',
+    tabOrbit: 'Orbits', tabScale: 'Distances', tabKepler: 'Speed',
     lessonClose: 'Close the lesson', lessonStep: 'Lesson · step {n} of {N}',
     lessonPrev: '← Back', lessonNext: 'Next →', lessonEnd: 'Finish',
     tilted: '{p}: orbit tilted {i} to the ecliptic.',
+    scaleLive: '{p}: {au} AU ({km} M km) · sunlight takes {lt}.',
+    earthLive: 'Earth right now: {au} AU ({km} M km) · sunlight takes {lt}.',
+    speedRow: 'Mercury {m} · Earth {e} · Jupiter {j} · Neptune {n} km/s',
+    eccLive: '{p}: {au} AU from the Sun · {v} km/s right now.',
+    marsLive: 'Earth ↔ Mars: {au} AU ({km} M km) · radio delay {lt}.',
     lean: ['the North Pole leans toward the Sun.', 'the North Pole leans a little toward the Sun.',
            'neither pole leans toward the Sun.',
            'the South Pole leans a little toward the Sun.', 'the South Pole leans toward the Sun.'],
@@ -361,14 +380,20 @@ const STR = {
     approx: 'environ', temperature: 'Température', moonSheets: `Fiches de ses satellites${NB}:`, backTo: '← {p}', backTitle: 'Revenir à la fiche {de}',
     diameter: 'Diamètre', surface: 'Surface', surfaceVal: `5${NB}500${NB}°C`, core: 'Centre', coreVal: `15${NB}millions de °C`,
     age: 'Âge', ageVal: `4,6${NB}milliards d’années`, parent: 'Planète', period: 'Période orbitale', dayLen: 'Durée du jour',
-    knownMoons: 'Lunes connues', distSun: 'Distance au Soleil', orbSpeed: 'Vitesse orbitale', incl: 'Inclinaison de l’orbite',
+    knownMoons: 'Lunes connues', distSun: 'Distance au Soleil', distEarth: 'Distance à la Terre', lightTime: 'Lumière du Soleil', lightSuffix: 'lumière', orbSpeed: 'Vitesse orbitale', incl: 'Inclinaison de l’orbite',
     hour: 'heure', hours: 'heures', day: 'jour', days: 'jours', year: 'an', years: 'ans',
     retro: ' (rétrograde)', au: 'UA', mkm: 'millions de km',
     months: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
-    lessonBtn: 'Leçon : les orbites', lessonBtnTitle: 'Une leçon pas à pas : ce qu’est une orbite, le plan d’une orbite, et les saisons',
+    lessonBtn: 'Leçons', lessonBtnTitle: 'Leçons interactives pas à pas : orbites, distances et lumière, vitesse orbitale',
+    tabOrbit: 'Orbites', tabScale: 'Distances', tabKepler: 'Vitesse',
     lessonClose: 'Fermer la leçon', lessonStep: 'Leçon · étape {n} sur {N}',
     lessonPrev: '← Précédent', lessonNext: 'Suivant →', lessonEnd: 'Terminer',
     tilted: `{p}${NB}: orbite penchée de {i} sur l’écliptique.`,
+    scaleLive: `{p}${NB}: {au}${NB}UA ({km}${NB}millions de km) · la lumière met {lt}.`,
+    earthLive: `La Terre en ce moment${NB}: {au}${NB}UA ({km}${NB}millions de km) · la lumière met {lt}.`,
+    speedRow: `Mercure {m} · Terre {e} · Jupiter {j} · Neptune {n}${NB}km/s`,
+    eccLive: `{p}${NB}: {au}${NB}UA du Soleil · {v}${NB}km/s en ce moment.`,
+    marsLive: `Terre ↔ Mars${NB}: {au}${NB}UA ({km}${NB}millions de km) · délai radio {lt}.`,
     lean: ['le pôle Nord penche vers le Soleil.', 'le pôle Nord penche un peu vers le Soleil.',
            'aucun pôle ne penche vers le Soleil.',
            'le pôle Sud penche un peu vers le Soleil.', 'le pôle Sud penche vers le Soleil.'],
@@ -495,6 +520,7 @@ for (const p of PLANETS) {
   p.drawR = 0.02 + 0.045 * Math.pow(p.radiusKm / 6371, 0.45);
   p.minPx = 2.5;
   p.pos = [0, 0, 0];
+  p.auPos = [0, 0, 0];
   p.r = p.a;
   p.kind = KINDS[p.type];
   // Its family, for the colour of its buttons: terrestrial, giant (gas or ice), dwarf.
@@ -811,9 +837,9 @@ const state = {
   yaw: 0.6, pitch: 38 * D2R, dist: 15,
   selected: SUN, offset: [0, 0, 0], target: [0, 0, 0],
 };
-// The lesson (see "Lesson" below): its step, and what that step draws on top of the usual view.
+// The lesson (see "Lesson" below): its id, step, and what that step draws on top of the usual view.
 const lesson = {
-  on: false, step: 0, saved: null, pick: 'Pluto', size: 1,
+  on: false, id: 'orbit', step: 0, saved: null, pick: 'Pluto', scalePick: 'Neptune', eccPick: 'Pluto', size: 1,
   focus: null,    // ids of the orbits to bring forward, the others fade; null: all as usual
   planes: [],     // ids of the orbits whose plane is filled in
   split: [],      // ids of the orbits drawn solid above the ecliptic and dashed below, with their nodes
@@ -866,6 +892,7 @@ function updateBodies() {
     let M = ((p.L - p.w + 360 / p.period * d) * D2R) % TAU;
     const E = solveKepler(M, p.e);
     posFromE(p, E, p.pos);
+    p.auPos[0] = p.pos[0]; p.auPos[1] = p.pos[1]; p.auPos[2] = p.pos[2];
     p.r = Math.hypot(p.pos[0], p.pos[1], p.pos[2]);
     mapPos(p.pos, p.a);
   }
@@ -1438,8 +1465,21 @@ function formatDay([v, u, retro]) {
   return `${num(v, Number.isInteger(v) ? 0 : 1)}${NB}${unit(v, u)}${retro ? T('retro') : ''}`;
 }
 
-let liveDist = null, liveSpeed = null;
-let lastDateText = '', lastDistText = '', lastSpeedText = '';
+function fmtLightTime(au) {
+  const sec = au * 499.004784;
+  if (sec < 60) return `${num(sec, 1)}${NB}s`;
+  if (sec < 3600) {
+    let m = Math.floor(sec / 60), s = Math.round(sec % 60);
+    if (s === 60) { m++; s = 0; }
+    return `${m}${NB}min${NB}${String(s).padStart(2, '0')}${NB}s`;
+  }
+  let h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+  if (m === 60) { h++; m = 0; }
+  return `${h}${NB}h${NB}${String(m).padStart(2, '0')}${NB}min`;
+}
+
+let liveDist = null, liveEarthDist = null, liveSpeed = null;
+let lastDateText = '', lastDistText = '', lastEarthDistText = '', lastSpeedText = '';
 
 function select(body) {
   const b = body || SUN;
@@ -1467,7 +1507,11 @@ function fitInfo() {
   updatePanelBoxes();
 }
 window.addEventListener('resize', fitInfo);
-if (window.ResizeObserver) new ResizeObserver(fitInfo).observe(controlsEl);
+window.addEventListener('load', updatePanelBoxes);
+if (window.ResizeObserver) {
+  new ResizeObserver(fitInfo).observe(controlsEl);
+  new ResizeObserver(updatePanelBoxes).observe(headerEl);
+}
 
 function showInfo(b) {
   infoNameEl.textContent = tr(b.name);
@@ -1489,15 +1533,18 @@ function buildFacts(b) {
     rows.push([T('period'), b.period < 1000 ? num(b.period, 1) + NB + unit(b.period, 'day') : num(years, 1) + NB + unit(years, 'year')],
               [T('incl'), num(b.i, 1) + '°'],
               [T('dayLen'), formatDay(b.day)], [T('knownMoons'), b.moons],
-              [T('distSun'), ''], [T('orbSpeed'), '']);
+              [T('distSun'), ''],
+              [b.id === 'Earth' ? T('lightTime') : T('distEarth'), ''],
+              [T('orbSpeed'), '']);
   }
   infoFactsEl.textContent = '';
-  liveDist = liveSpeed = null;
-  lastDistText = lastSpeedText = '';
+  liveDist = liveEarthDist = liveSpeed = null;
+  lastDistText = lastEarthDistText = lastSpeedText = '';
   for (const [k, v] of rows) {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = k; dd.textContent = v;
     if (k === T('distSun')) liveDist = dd;
+    if (k === T('distEarth') || k === T('lightTime')) liveEarthDist = dd;
     if (k === T('orbSpeed')) liveSpeed = dd;
     infoFactsEl.append(dt, dd);
   }
@@ -1510,6 +1557,17 @@ function updateLiveFacts() {
   const speedText = num(29.7847 * Math.sqrt(2 / b.r - 1 / b.a), 2) + NB + 'km/s';
   if (distText !== lastDistText) { liveDist.textContent = distText; lastDistText = distText; }
   if (speedText !== lastSpeedText) { liveSpeed.textContent = speedText; lastSpeedText = speedText; }
+  if (liveEarthDist) {
+    let earthText;
+    if (b.id === 'Earth') {
+      earthText = fmtLightTime(b.r);
+    } else {
+      const e = planet('Earth');
+      const dAU = Math.hypot(b.auPos[0] - e.auPos[0], b.auPos[1] - e.auPos[1], b.auPos[2] - e.auPos[2]);
+      earthText = `${num(dAU, dAU < 10 ? 2 : 1)}${NB}${T('au')}\n${fmtLightTime(dAU)}${NB}${T('lightSuffix')}`;
+    }
+    if (earthText !== lastEarthDistText) { liveEarthDist.textContent = earthText; lastEarthDistText = earthText; }
+  }
 }
 
 for (const b of [SUN, ...PLANETS]) {
@@ -1973,19 +2031,21 @@ const ALL = LESSON_SET;
 // The orbits to choose from in step 5, most tilted first (Earth's is the reference).
 const TILTED = PLANETS.filter(p => p.id !== 'Earth').sort((a, b) => b.i - a.i);
 
-// Every step starts from the same base: compressed distances, no moons, orbits and names
-// shown, time running forward, the camera aimed at the Sun.
-function setScene({ speed, size = 1, focus = null, planes = [], split = [], grid = false, axis = false, angle = false, marks = false }) {
-  setReal(false);
+// Every step starts from the same base: compressed distances (unless `real: true`), no moons,
+// orbits and names shown, time running forward, the camera aimed at the Sun.
+function setScene({ speed, size = 1, real = false, focus = null, planes = [], split = [], grid = false, axis = false, angle = false, marks = false }) {
+  setReal(real);
   state.orbits = state.labels = true; state.moons = false;
   $('optOrbits').checked = $('optLabels').checked = true; $('optMoons').checked = false;
-  $('speed').value = speed; setSpeed();
+  speedEl.value = speed; setSpeed();
   setPlaying(true); setDir(1);
   select(SUN);
   Object.assign(lesson, { size, focus, planes, split, grid, axis, angle, marks });
 }
+const realReach = p => p.a * (1 + p.e);
+const speedKmS = p => 29.7847 * Math.sqrt(2 / p.r - 1 / p.a);
 
-// Step 5: show one tilted orbit, seen along its line of nodes, where its tilt is the clearest.
+// Step 5 (orbits): show one tilted orbit, seen along its line of nodes, where its tilt is the clearest.
 function pickOrbit(id) {
   const p = planet(id);
   lesson.pick = id;
@@ -2004,6 +2064,79 @@ function showPick() {
     b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
   }
   $('lessonLive').textContent = T('tilted').replace('{p}', tr(p.name)).replace('{i}', num(p.i, 1) + '°');
+}
+
+// Step 5 (scale): pick any planet/dwarf planet in real distances to see its light travel time.
+function pickScale(id) {
+  const p = planet(id);
+  lesson.scalePick = id;
+  Object.assign(lesson, { size: 1, focus: [id] });
+  select(SUN);
+  cameraTo({ yaw: 0.6, pitch: deg(55), dist: clampDist(fitDist(Math.max(1.2, realReach(p)), deg(55))), dur: 1400 });
+  showScalePick();
+}
+function showScalePick() {
+  const p = planet(lesson.scalePick);
+  for (const b of $('lessonPick').children) {
+    const on = b.dataset.id === p.id;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  }
+  $('lessonLive').textContent = scaleLine();
+}
+function scaleLine() {
+  const p = planet(lesson.scalePick);
+  return T('scaleLive').replace('{p}', tr(p.name))
+    .replace('{au}', num(p.r, p.r < 10 ? 2 : 1))
+    .replace('{km}', fmt(p.r * AU_KM / 1e6))
+    .replace('{lt}', fmtLightTime(p.r));
+}
+
+// Step 2 (kepler): pick an eccentric orbit to watch its speed change between perihelion and aphelion.
+const ECCENTRIC = ['Mercury', 'Mars', 'Pluto', 'Eris'].map(planet);
+function pickEcc(id) {
+  const p = planet(id);
+  lesson.eccPick = id;
+  const spd = id === 'Mercury' ? 1.15 : id === 'Mars' ? 1.85 : 3.3;
+  speedEl.value = spd; setSpeed();
+  const size = Math.max(0.28, Math.min(1, reach(p) / 5));
+  Object.assign(lesson, { size, focus: [id] });
+  select(SUN);
+  cameraTo({ yaw: 0.6, pitch: deg(62), dist: fitDist(1.12 * reach(p), deg(62)), dur: 1300 });
+  showEccPick();
+}
+function showEccPick() {
+  const p = planet(lesson.eccPick);
+  for (const b of $('lessonPick').children) {
+    const on = b.dataset.id === p.id;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+  }
+  $('lessonLive').textContent = eccLine();
+}
+function eccLine() {
+  const p = planet(lesson.eccPick);
+  return T('eccLive').replace('{p}', tr(p.name))
+    .replace('{au}', num(p.r, p.r < 10 ? 2 : 1))
+    .replace('{v}', num(speedKmS(p), 1));
+}
+function earthScaleLine() {
+  const e = planet('Earth');
+  return T('earthLive').replace('{au}', num(e.r, 3))
+    .replace('{km}', fmt(e.r * AU_KM / 1e6))
+    .replace('{lt}', fmtLightTime(e.r));
+}
+function speedsLine() {
+  return T('speedRow')
+    .replace('{m}', num(speedKmS(planet('Mercury')), 1))
+    .replace('{e}', num(speedKmS(planet('Earth')), 1))
+    .replace('{j}', num(speedKmS(planet('Jupiter')), 1))
+    .replace('{n}', num(speedKmS(planet('Neptune')), 1));
+}
+function marsLine() {
+  const e = planet('Earth'), m = planet('Mars');
+  const dAU = Math.hypot(m.auPos[0] - e.auPos[0], m.auPos[1] - e.auPos[1], m.auPos[2] - e.auPos[2]);
+  return T('marsLive').replace('{au}', num(dAU, 2))
+    .replace('{km}', fmt(dAU * AU_KM / 1e6))
+    .replace('{lt}', fmtLightTime(dAU));
 }
 
 // Step 6: the date, which pole leans toward the Sun, and the season. Seen from Earth, the Sun
@@ -2135,15 +2268,155 @@ const LESSON = [
   },
 ];
 
+const LESSON_SCALE = [
+  {
+    title: { en: 'The astronomical unit', fr: 'L’unité astronomique' },
+    text: {
+      en: ['Kilometres quickly become huge in space: Earth is about <b>150 million km</b> from the Sun. Astronomers call that distance <b>1 astronomical unit (1 AU)</b>.',
+           'Even light — the fastest thing in the universe, at 300,000 km/s — takes a little over <b>8 minutes</b> to travel 1 AU from the Sun to Earth.'],
+      fr: [`Les kilomètres deviennent vite énormes dans l’espace${NB}: la Terre est à environ <b>150 millions de km</b> du Soleil. Les astronomes appellent cette distance <b>1 unité astronomique (1 UA)</b>.`,
+           `Même la lumière — ce qui va le plus vite dans l’univers, à 300${NB}000${NB}km/s — met un peu plus de <b>8 minutes</b> pour parcourir 1${NB}UA du Soleil à la Terre.`],
+    },
+    live: earthScaleLine,
+    scene() {
+      setScene({ speed: 1.3, size: 0.4, real: true, focus: ['Earth'] });
+      cameraTo({ yaw: 0.6, pitch: deg(55), dist: fitDist(1.25, deg(55)), dur: 1400 });
+    },
+  },
+  {
+    title: { en: 'Four planets crowded near the Sun', fr: 'Quatre planètes serrées près du Soleil' },
+    text: {
+      en: ['We are now looking at <b>real distances</b>. All four rocky planets — Mercury, Venus, Earth and Mars — sit close to the Sun, within 1.5 AU.',
+           'Compared with the rest of the solar system, this inner neighbourhood is tiny.'],
+      fr: [`Nous sommes maintenant aux <b>vraies distances</b>. Les quatre planètes telluriques — Mercure, Vénus, Terre et Mars — tiennent toutes près du Soleil, à moins de 1,5${NB}UA.`,
+           'À côté du reste du système solaire, ce quartier intérieur est tout petit.'],
+    },
+    scene() {
+      setScene({ speed: 1.4, size: 0.5, real: true, focus: ['Mercury', 'Venus', 'Earth', 'Mars'] });
+      cameraTo({ yaw: 0.6, pitch: deg(62), dist: fitDist(1.75, deg(62)), dur: 1500 });
+    },
+  },
+  {
+    title: { en: 'The vast reach of the giants', fr: 'Le grand vide des géantes' },
+    text: {
+      en: ['Watch the camera pull back to show the four giant planets at real distances: Jupiter is at 5.2 AU, Saturn at 9.5 AU, Uranus at 19 AU, and Neptune at <b>30 AU</b>.',
+           'The entire inner solar system — Mercury, Venus, Earth and Mars — shrinks into a tiny cluster right next to the Sun. At Neptune, sunlight takes more than <b>4 hours</b> to arrive.'],
+      fr: [`Regarde la caméra reculer pour montrer les quatre géantes aux vraies distances${NB}: Jupiter est à 5,2${NB}UA, Saturne à 9,5${NB}UA, Uranus à 19${NB}UA et Neptune à <b>30${NB}UA</b>.`,
+           `Tout le système solaire intérieur — Mercure, Vénus, Terre et Mars — rétrécit en un minuscule paquet collé au Soleil. Jusqu’à Neptune, la lumière du Soleil met plus de <b>4${NB}heures</b>.`],
+    },
+    scene() {
+      setScene({ speed: 2.6, size: 1, real: true, focus: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'] });
+      cameraTo({ yaw: 0.6, pitch: deg(62), dist: fitDist(1.9, deg(62)), dur: 700 },
+               { dur: 500 },
+               { pitch: deg(58), dist: fitDist(32, deg(58)), dur: 3600 });
+    },
+  },
+  {
+    title: { en: 'Two belts of small worlds', fr: 'Deux ceintures de petits mondes' },
+    text: {
+      en: ['Between Mars and Jupiter lies the rocky <b>asteroid belt</b> (2.2 to 3.3 AU), where the dwarf planet Ceres orbits.',
+           'Far beyond Neptune (30 to 50 AU) lies a second, much wider icy ring: the <b>Kuiper belt</b>, home to Pluto, Haumea, Makemake and Eris.'],
+      fr: [`Entre Mars et Jupiter se trouve la <b>ceinture d’astéroïdes</b> rocheuse (de 2,2 à 3,3${NB}UA), où tourne la planète naine Cérès.`,
+           `Bien au-delà de Neptune (de 30 à 50${NB}UA) s’étend un second anneau glacé, beaucoup plus vaste${NB}: la <b>ceinture de Kuiper</b>, où vivent Pluton, Hauméa, Makémaké et Éris.`],
+    },
+    scene() {
+      setScene({ speed: 2.4, size: 1, real: false, focus: ['Mars', 'Ceres', 'Jupiter', 'Neptune', 'Pluto', 'Haumea', 'Makemake', 'Eris'] });
+      cameraTo({ yaw: 0.6, pitch: deg(56), dist: fitDist(reach(planet('Eris')), deg(56)), dur: 1600 });
+    },
+  },
+  {
+    title: { en: 'How far is it, in light-time?', fr: 'À quelle distance, en temps-lumière ?' },
+    text: {
+      en: ['Because light travels at a fixed speed, astronomers often measure distances in <b>light-minutes</b> or <b>light-hours</b>: how long sunlight takes to get there.',
+           'Pick a planet or dwarf planet to frame its real orbit and see its distance from the Sun:'],
+      fr: [`Comme la lumière voyage toujours à la même vitesse, les astronomes mesurent souvent les distances en <b>minutes-lumière</b> ou <b>heures-lumière</b>${NB}: le temps que met la lumière du Soleil pour y arriver.`,
+           `Choisis une planète ou une planète naine pour cadrer sa vraie orbite et voir sa distance au Soleil${NB}:`],
+    },
+    pickMode: 'scale',
+    live: scaleLine,
+    scene() {
+      setScene({ speed: 2.3, size: 1, real: true });
+      pickScale(lesson.scalePick);
+    },
+  },
+];
+
+const LESSON_KEPLER = [
+  {
+    title: { en: 'Farther means slower', fr: 'Plus c’est loin, plus c’est lent' },
+    text: {
+      en: ['Close to the Sun, gravity pulls hard, so inner planets race along their orbits: Mercury flies at <b>47 km/s</b> and Earth at <b>30 km/s</b>.',
+           'Farther out, the Sun’s pull weakens: Jupiter moves at <b>13 km/s</b>, and Neptune at just <b>5.4 km/s</b>.'],
+      fr: [`Près du Soleil, la gravité tire très fort${NB}: les planètes intérieures foncent sur leur orbite — Mercure file à <b>47${NB}km/s</b> et la Terre à <b>30${NB}km/s</b>.`,
+           `Plus loin, l’attraction du Soleil faiblit${NB}: Jupiter avance à <b>13${NB}km/s</b>, et Neptune à seulement <b>5,4${NB}km/s</b>.`],
+    },
+    live: speedsLine,
+    scene() {
+      setScene({ speed: 1.6, size: 0.65, focus: ['Mercury', 'Venus', 'Earth', 'Mars', 'Jupiter'] });
+      cameraTo({ yaw: 0.6, pitch: deg(62), dist: fitDist(reach(planet('Jupiter')), deg(62)), dur: 1500 });
+    },
+  },
+  {
+    title: { en: 'Faster near the Sun', fr: 'Plus vite près du Soleil' },
+    text: {
+      en: ['On an elongated (eccentric) ellipse, a body does not move at a constant speed: it <b>speeds up</b> as it falls closer to the Sun (<b>perihelion</b>) and <b>slows down</b> far away (<b>aphelion</b>).',
+           'Johannes Kepler discovered this rule in 1609. Pick an elongated orbit and watch its speed change:'],
+      fr: [`Sur une ellipse allongée (excentrique), un astre n’avance pas à vitesse constante${NB}: il <b>accélère</b> en se rapprochant du Soleil (au <b>périhélie</b>) et <b>ralentit</b> au plus loin (à l’<b>aphélie</b>).`,
+           `Johannes Kepler a découvert cette règle en 1609. Choisis une orbite allongée et observe sa vitesse varier${NB}:`],
+    },
+    pickMode: 'ecc',
+    live: eccLine,
+    scene() {
+      setScene({ speed: 1.5 });
+      pickEcc(lesson.eccPick);
+    },
+  },
+  {
+    title: { en: 'Why outer years are so long', fr: 'Pourquoi les années lointaines sont si longues' },
+    text: {
+      en: ['An outer planet takes vastly longer to complete one lap for <b>two reasons combined</b>: its orbit is much longer, <i>and</i> it travels more slowly along it.',
+           'Saturn is about 10 times farther from the Sun than Earth, yet its year is nearly <b>30 Earth years</b> long. Neptune, at 30 AU, takes <b>165 years</b>.'],
+      fr: [`Une planète lointaine met beaucoup plus longtemps à faire un tour pour <b>deux raisons qui s’additionnent</b>${NB}: son chemin est beaucoup plus long, <i>et</i> elle y avance plus lentement.`,
+           `Saturne est environ 10 fois plus loin du Soleil que la Terre, mais son année dure presque <b>30${NB}ans</b>. Neptune, à 30${NB}UA, met <b>165${NB}ans</b>.`],
+    },
+    scene() {
+      setScene({ speed: 2.35, size: 0.9, focus: ['Mercury', 'Earth', 'Mars', 'Jupiter', 'Saturn', 'Neptune'] });
+      cameraTo({ yaw: 0.6, pitch: deg(60), dist: fitDist(reach(planet('Neptune')), deg(60)), dur: 1500 });
+    },
+  },
+  {
+    title: { en: 'Earth overtaking Mars', fr: 'La Terre double Mars' },
+    text: {
+      en: ['Because Earth moves faster on an inner track, it overtakes Mars every <b>26 months</b>. That is when the two planets are closest — and when space agencies launch Mars missions.',
+           'Watch the distance and radio signal delay swing from about <b>4 minutes</b> at close approach to over <b>20 minutes</b> when they are on opposite sides of the Sun!'],
+      fr: [`Comme la Terre va plus vite sur une piste intérieure, elle rattrape et double Mars tous les <b>26${NB}mois</b>. C’est alors qu’elles sont au plus près — et que les sondes vers Mars sont lancées.`,
+           `Regarde la distance et le délai d’un message radio passer d’environ <b>4${NB}minutes</b> au plus près à plus de <b>20${NB}minutes</b> quand elles sont de part et d’autre du Soleil${NB}!`],
+    },
+    live: marsLine,
+    scene() {
+      setScene({ speed: 1.65, size: 0.45, focus: ['Earth', 'Mars'] });
+      cameraTo({ yaw: 0.6, pitch: deg(65), dist: fitDist(1.15 * reach(planet('Mars')), deg(65)), dur: 1500 });
+    },
+  },
+];
+
+const LESSONS = { orbit: LESSON, scale: LESSON_SCALE, kepler: LESSON_KEPLER };
+const curLesson = () => LESSONS[lesson.id] || LESSON;
+
 let lastLive = '';
 function renderLesson() {
-  const s = LESSON[lesson.step], N = LESSON.length;
+  const steps = curLesson(), s = steps[lesson.step], N = steps.length;
+  for (const tb of $('lessonTabs').children) {
+    const active = tb.dataset.lesson === lesson.id;
+    tb.classList.toggle('active', active);
+    tb.setAttribute('aria-selected', String(active));
+  }
   $('lessonStep').textContent = T('lessonStep').replace('{n}', lesson.step + 1).replace('{N}', N);
   $('lessonTitle').textContent = tr(s.title);
   $('lessonText').innerHTML = tr(s.text).map(p => `<p>${p}</p>`).join('');
   $('lessonPrev').disabled = lesson.step === 0;
   $('lessonNext').textContent = T(lesson.step === N - 1 ? 'lessonEnd' : 'lessonNext');
-  $('lessonDots').innerHTML = LESSON.map((_, k) => k === lesson.step ? '<span class="on"></span>' : '<span></span>').join('');
+  $('lessonDots').innerHTML = steps.map((_, k) => k === lesson.step ? '<span class="on"></span>' : '<span></span>').join('');
   const pick = $('lessonPick');
   pick.textContent = '';
   lastLive = s.live ? s.live() : '';
@@ -2158,25 +2431,48 @@ function renderLesson() {
       pick.append(b);
     }
     showPick();
+  } else if (s.pickMode === 'scale') {
+    for (const p of PLANETS) {
+      const b = document.createElement('button'), dot = document.createElement('span');
+      b.type = 'button'; b.dataset.id = p.id; b.classList.add('fam-' + p.family);
+      dot.className = 'dot'; dot.style.background = p.color;
+      b.append(dot, tr(p.name));
+      b.onclick = () => pickScale(p.id);
+      pick.append(b);
+    }
+    showScalePick();
+  } else if (s.pickMode === 'ecc') {
+    for (const p of ECCENTRIC) {
+      const b = document.createElement('button'), dot = document.createElement('span');
+      b.type = 'button'; b.dataset.id = p.id; b.classList.add('fam-' + p.family);
+      dot.className = 'dot'; dot.style.background = p.color;
+      b.append(dot, tr(p.name));
+      b.onclick = () => pickEcc(p.id);
+      pick.append(b);
+    }
+    showEccPick();
   }
 }
 function goStep(n) {
-  lesson.step = Math.max(0, Math.min(LESSON.length - 1, n));
+  const steps = curLesson();
+  lesson.step = Math.max(0, Math.min(steps.length - 1, n));
   renderLesson();
   $('lesson').scrollTop = 0;
-  LESSON[lesson.step].scene();
+  steps[lesson.step].scene();
   updateViewCenter();
 }
 function setHash(h) {
   try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { /* file:// pages */ }
 }
-function openLesson() {
+function openLesson(id = 'orbit') {
+  if (!LESSONS[id]) id = 'orbit';
   if (!lesson.on) {
-    lesson.saved = { orbits: state.orbits, labels: state.labels, moons: state.moons };
+    lesson.saved = { orbits: state.orbits, labels: state.labels, moons: state.moons, real: state.real };
     lesson.on = true;
     document.body.classList.add('lesson');
-    setHash('#orbit');
   }
+  lesson.id = id;
+  setHash('#' + id);
   goStep(0);
   $('lessonTitle').focus({ preventScroll: true });
 }
@@ -2189,7 +2485,8 @@ function closeLesson() {
   const s = lesson.saved;
   state.orbits = s.orbits; state.labels = s.labels; state.moons = s.moons;
   $('optOrbits').checked = s.orbits; $('optLabels').checked = s.labels; $('optMoons').checked = s.moons;
-  $('info').classList.remove('open');
+  setReal(s.real);
+  infoEl.classList.remove('open');
   setHash('');
   updateViewCenter();
   $('lessonBtn').focus({ preventScroll: true });
@@ -2201,7 +2498,11 @@ function setLang(l) {
   document.documentElement.lang = l;
   document.title = T('title');
   try { localStorage.setItem('solarsystem-lang', l); } catch (e) { /* storage blocked */ }
-  try { history.replaceState(null, '', '?lang=' + l + location.hash); } catch (e) { /* file:// pages */ }
+  try {
+    const q = new URLSearchParams(location.search);
+    q.set('lang', l);
+    history.replaceState(null, '', '?' + q.toString() + location.hash);
+  } catch (e) { /* file:// pages */ }
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = T(el.dataset.i18nTitle); });
   for (const btn of bodiesEl.children) btn.lastChild.textContent = tr(BODIES.find(b => b.id === btn.dataset.id).name);
@@ -2262,11 +2563,16 @@ speedEl.oninput = setSpeed;
 $('now').onclick = () => { state.days = (Date.now() - J2000_MS) / 864e5; requestRender(); };
 $('reset').onclick = resetView;
 $('langBtn').onclick = () => setLang(lang === 'fr' ? 'en' : 'fr');
-$('lessonBtn').onclick = openLesson;
+$('lessonBtn').onclick = () => openLesson(lesson.id || 'orbit');
+for (const tb of $('lessonTabs').children) tb.onclick = () => openLesson(tb.dataset.lesson);
 $('lessonClose').onclick = closeLesson;
 $('lessonPrev').onclick = () => goStep(lesson.step - 1);
-$('lessonNext').onclick = () => lesson.step === LESSON.length - 1 ? closeLesson() : goStep(lesson.step + 1);
-window.addEventListener('hashchange', () => location.hash === '#orbit' ? openLesson() : closeLesson());
+$('lessonNext').onclick = () => lesson.step === curLesson().length - 1 ? closeLesson() : goStep(lesson.step + 1);
+function syncHash() {
+  const h = location.hash.slice(1);
+  if (LESSONS[h]) openLesson(h); else closeLesson();
+}
+window.addEventListener('hashchange', syncHash);
 $('close').onclick = () => { infoEl.classList.remove('open'); updatePanelBoxes(); requestRender(); };
 toggleControlsEl.onclick = () => {
   const collapsed = controlsEl.classList.toggle('collapsed');
@@ -2323,7 +2629,7 @@ window.addEventListener('keydown', e => {
     if (sheet.body) closeSheet(); else if (lesson.on) closeLesson(); else resetView();
   } else if (lesson.on && !sheet.body && el.type !== 'range' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const n = lesson.step + (e.key === 'ArrowRight' ? 1 : -1);
-    if (n >= 0 && n < LESSON.length) goStep(n);
+    if (n >= 0 && n < curLesson().length) goStep(n);
   } else if (!sheet.body && tag !== 'INPUT') {
     if (e.key === 'ArrowLeft') { e.preventDefault(); camAnim = null; state.yaw += 0.12; hintEl.style.opacity = 0; requestRender(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); camAnim = null; state.yaw -= 0.12; hintEl.style.opacity = 0; requestRender(); }
@@ -2463,7 +2769,7 @@ function frame(now) {
   updateLiveFacts();
   const sheetAnim = Boolean(sheet.body && !$('sheetOrbits').hidden);
   if (sheetAnim) drawOrbitsPanel(now);
-  const live = lesson.on && LESSON[lesson.step].live;
+  const live = lesson.on && curLesson()[lesson.step].live;
   if (live) {
     const t = live();
     if (t !== lastLive) $('lessonLive').textContent = lastLive = t;
@@ -2473,13 +2779,40 @@ function frame(now) {
   }
 }
 
+// URL deep links: ?date=YYYY-MM-DD, ?real=1, ?body=Saturn, ?zoom=1, ?sheet=1, ?orbits=0, ?labels=0, ?moons=0, #orbit|#scale|#kepler.
+function applyUrlParams() {
+  const q = new URLSearchParams(location.search);
+  const flag = k => q.get(k) === '1' || q.get(k) === 'true';
+  const off = k => q.get(k) === '0' || q.get(k) === 'false';
+  const dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q.get('date') || '');
+  if (dm) state.days = (Date.UTC(+dm[1], +dm[2] - 1, +dm[3], 12) - J2000_MS) / 864e5;
+  if (flag('real')) setReal(true);
+  else if (off('real')) setReal(false);
+  if (off('orbits')) { state.orbits = false; $('optOrbits').checked = false; }
+  if (off('labels')) { state.labels = false; $('optLabels').checked = false; }
+  if (off('moons')) { state.moons = false; $('optMoons').checked = false; }
+  updateBodies();
+  const bodyParam = q.get('body');
+  const found = bodyParam && BODIES.find(b => b.id.toLowerCase() === bodyParam.toLowerCase());
+  if (found) {
+    select(found);
+    state.offset = [0, 0, 0];
+    state.target[0] = found.pos[0]; state.target[1] = found.pos[1]; state.target[2] = found.pos[2];
+    if (flag('zoom')) {
+      state.dist = clampDist(F * found.drawR * sizeK() / (found.isSun ? 90 : found.isMoon ? 14 : 45));
+    }
+    if (flag('sheet')) showSheet(found);
+  } else {
+    select(SUN);
+    infoEl.classList.remove('open');
+  }
+}
+
 resize();
 setLang(lang);
-updateBodies();
-select(SUN);
-infoEl.classList.remove('open');
+applyUrlParams();
 updatePanelBoxes();
-if (location.hash === '#orbit') openLesson();
+if (LESSONS[location.hash.slice(1)]) openLesson(location.hash.slice(1));
 requestRender();
 </script>
 </body>
