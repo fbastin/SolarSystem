@@ -30,9 +30,20 @@
     position: fixed; top: 12px; left: 12px; max-width: calc(100vw - 24px);
     display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none;
   }
-  #header { position: relative; padding: 10px 14px; }
+  #header { position: relative; padding: 10px 14px; pointer-events: auto; }
   #header h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-  #date { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 13px; white-space: pre; }
+  #dateRow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  #date {
+    padding: 0; border: none; background: none; color: var(--accent);
+    font-variant-numeric: tabular-nums; font-size: 13px; white-space: pre;
+    text-decoration: underline dotted transparent; text-underline-offset: 3px;
+  }
+  #date:hover { background: none; text-decoration-color: rgba(255, 200, 87, 0.7); }
+  #datePick {
+    font: inherit; font-size: 12.5px; color: var(--text); background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border); border-radius: 6px; padding: 2px 6px; color-scheme: dark;
+  }
+  #datePick[hidden] { display: none; }
 
   #info { top: 12px; right: 12px; width: min(290px, calc(100vw - 24px)); padding: 14px 16px; display: none; }
   #info.open { display: block; }
@@ -170,7 +181,10 @@
 <div id="topLeft">
   <div id="header" class="panel">
     <h1 data-i18n="heading">Solar System</h1>
-    <div id="date"></div>
+    <div id="dateRow">
+      <button id="date" type="button" data-i18n-title="dateTitle" title="Choose a date"></button>
+      <input id="datePick" type="date" aria-label="Choose a date" hidden>
+    </div>
   </div>
   <div id="hint" data-i18n="hint">Drag to rotate · scroll or pinch to zoom · click a body to follow it</div>
 </div>
@@ -281,7 +295,7 @@ const STR = {
     reset: 'Reset view', resetTitle: 'Reset camera (Esc)',
     langBtn: 'FR', langLabel: 'Passer en français',
     playLabel: 'Play', pauseLabel: 'Pause', controlsHide: '▾ Controls', controlsShow: '▴ Controls',
-    canvasLabel: 'Interactive 3D solar system simulation',
+    canvasLabel: 'Interactive 3D solar system simulation', dateTitle: 'Click to choose a date',
     famLabel: 'Planets:', famRocky: 'terrestrial', famGiant: 'giant', famDwarf: 'dwarf',
     sheetBtn: 'Detailed sheet', sizesTitle: 'Sizes compared', factsTitle: 'Facts', rememberTitle: 'Worth knowing',
     orbitsMoons: 'Its moons on their orbits', orbitsSystem: '{P} and its moons', orbitsSystem1: '{P} and its moon', orbitsMoons1: 'Its moon on its orbit', orbitsNone: 'Its moons', noMoon: 'No known moon.',
@@ -328,7 +342,7 @@ const STR = {
     reset: 'Vue de départ', resetTitle: 'Revenir à la vue de départ (Échap)',
     langBtn: 'EN', langLabel: 'Switch to English',
     playLabel: 'Lecture', pauseLabel: 'Pause', controlsHide: '▾ Contrôles', controlsShow: '▴ Contrôles',
-    canvasLabel: 'Simulation interactive en 3D du système solaire',
+    canvasLabel: 'Simulation interactive en 3D du système solaire', dateTitle: 'Cliquer pour choisir une date',
     famLabel: `Planètes${NB}:`, famRocky: 'telluriques', famGiant: 'joviennes', famDwarf: 'naines',
     sheetBtn: 'Fiche détaillée', sizesTitle: 'Les tailles comparées', factsTitle: 'La fiche', rememberTitle: 'À retenir',
     orbitsMoons: 'Ses satellites sur leurs orbites', orbitsSystem: '{P} et ses satellites', orbitsSystem1: '{P} et son satellite', orbitsMoons1: 'Son satellite sur son orbite', orbitsNone: 'Ses satellites', noMoon: 'Aucun satellite connu.',
@@ -401,11 +415,11 @@ const PLANETS = [
     type: 'gas', day: [9.9, 'hour'], moons: '115',
     text: { en: 'More massive than all the other planets combined. Its Great Red Spot is a storm wider than Earth.',
             fr: 'Plus massive que toutes les autres planètes réunies. Sa Grande Tache rouge est une tempête plus large que la Terre.' } },
-  { id: 'Saturn',  name: { en: 'Saturn', fr: 'Saturne' }, of: 'de Saturne', color: '#e4cf9c', radiusKm: 58232, a: 9.53668,  e: 0.05386, i: 2.486,  L: 49.954,  w: 92.599,  O: 113.662, period: 10759.22, bands: true, rings: true,
+  { id: 'Saturn',  name: { en: 'Saturn', fr: 'Saturne' }, of: 'de Saturne', color: '#e4cf9c', radiusKm: 58232, a: 9.53668,  e: 0.05386, i: 2.486,  L: 49.954,  w: 92.599,  O: 113.662, period: 10759.22, bands: true, rings: 'saturn', pole: [0.08548, 0.46244, 0.88252],
     type: 'gas', day: [10.7, 'hour'], moons: '293',
     text: { en: 'Famous for its rings of ice and rock, Saturn is the least dense planet — it would float in water.',
             fr: 'Célèbre pour ses anneaux de glace et de roche, Saturne est la planète la moins dense — elle flotterait sur l’eau.' } },
-  { id: 'Uranus',  name: { en: 'Uranus', fr: 'Uranus' }, color: '#9fdde0', radiusKm: 25362, a: 19.18916, e: 0.04726, i: 0.773,  L: 313.238, w: 170.954, O: 74.017,  period: 30685.4,
+  { id: 'Uranus',  name: { en: 'Uranus', fr: 'Uranus' }, color: '#9fdde0', radiusKm: 25362, a: 19.18916, e: 0.04726, i: 0.773,  L: 313.238, w: 170.954, O: 74.017,  period: 30685.4, rings: 'uranus', pole: [-0.21200, -0.96799, 0.13436],
     type: 'ice', day: [17.2, 'hour'], moons: '29',
     text: { en: 'An ice giant tipped on its side, rolling around the Sun with an axial tilt of 98°.',
             fr: 'Une géante de glace couchée sur le côté, qui roule autour du Soleil avec un axe penché de 98°.' } },
@@ -439,23 +453,24 @@ const PLANETS = [
 ];
 
 // Moons: orbit radius is in multiples of the parent's drawn radius (not to scale).
+// L0 [deg] is the mean longitude at J2000.0 (Meeus / JPL Lieske E5) with sidereal period [days].
 const MOONS = [
-  { id: 'Moon',     name: { en: 'Moon', fr: 'Lune' }, parent: 'Earth',   color: '#c9c9c9', radiusKm: 1737, orbit: 2.8, period: 27.322,
+  { id: 'Moon',     name: { en: 'Moon', fr: 'Lune' }, parent: 'Earth',   color: '#c9c9c9', radiusKm: 1737, orbit: 2.8, period: 27.321662, L0: 218.316, inc: 5.145, node0: 125.045, nodeRate: -0.0529539,
     text: { en: 'Earth\'s only natural satellite, and the only other world humans have walked on.',
             fr: 'Le seul satellite naturel de la Terre, et le seul autre monde où des humains ont marché.' } },
-  { id: 'Io',       name: { en: 'Io', fr: 'Io' }, parent: 'Jupiter', color: '#e8d26a', radiusKm: 1822, orbit: 1.6, period: 1.769,
+  { id: 'Io',       name: { en: 'Io', fr: 'Io' }, parent: 'Jupiter', color: '#e8d26a', radiusKm: 1822, orbit: 1.6, period: 1.769138, L0: 106.077,
     text: { en: 'The most volcanically active body known, with hundreds of erupting volcanoes.',
             fr: 'L’astre le plus volcanique que l’on connaisse, avec des centaines de volcans en éruption.' } },
-  { id: 'Europa',   name: { en: 'Europa', fr: 'Europe' }, parent: 'Jupiter', color: '#d8cdb8', radiusKm: 1561, orbit: 2.1, period: 3.551,
+  { id: 'Europa',   name: { en: 'Europa', fr: 'Europe' }, parent: 'Jupiter', color: '#d8cdb8', radiusKm: 1561, orbit: 2.1, period: 3.551181, L0: 175.732,
     text: { en: 'An icy shell hides a global salt-water ocean — a prime target in the search for life.',
             fr: 'Sous sa croûte de glace se cache un océan d’eau salée qui l’entoure tout entière — un des meilleurs endroits où chercher la vie.' } },
-  { id: 'Ganymede', name: { en: 'Ganymede', fr: 'Ganymède' }, parent: 'Jupiter', color: '#a89c8c', radiusKm: 2634, orbit: 2.7, period: 7.155,
+  { id: 'Ganymede', name: { en: 'Ganymede', fr: 'Ganymède' }, parent: 'Jupiter', color: '#a89c8c', radiusKm: 2634, orbit: 2.7, period: 7.154553, L0: 120.559,
     text: { en: 'The largest moon in the solar system — bigger than Mercury.',
             fr: 'La plus grosse lune du système solaire — plus grosse que Mercure.' } },
-  { id: 'Callisto', name: { en: 'Callisto', fr: 'Callisto' }, parent: 'Jupiter', color: '#7d7468', radiusKm: 2410, orbit: 3.4, period: 16.689,
+  { id: 'Callisto', name: { en: 'Callisto', fr: 'Callisto' }, parent: 'Jupiter', color: '#7d7468', radiusKm: 2410, orbit: 3.4, period: 16.689018, L0: 84.445,
     text: { en: 'One of the most heavily cratered surfaces known, ancient and geologically quiet.',
             fr: 'Une des surfaces les plus criblées de cratères que l’on connaisse, très ancienne et sans activité géologique.' } },
-  { id: 'Titan',    name: { en: 'Titan', fr: 'Titan' }, parent: 'Saturn',  color: '#e0a94e', radiusKm: 2575, orbit: 3.1, period: 15.945,
+  { id: 'Titan',    name: { en: 'Titan', fr: 'Titan' }, parent: 'Saturn',  color: '#e0a94e', radiusKm: 2575, orbit: 3.1, period: 15.945421, L0: 15.93, equatorial: true,
     text: { en: 'The only moon with a thick atmosphere, and lakes of liquid methane on its surface.',
             fr: 'La seule lune qui a une atmosphère épaisse, avec des lacs de méthane liquide à sa surface.' } },
 ];
@@ -491,8 +506,16 @@ for (const m of MOONS) {
   m.drawR = m.parentBody.drawR * Math.max(0.16, Math.min(0.3, m.radiusKm / m.parentBody.radiusKm));
   m.minPx = 1.2; m.isMoon = true;
   m.kind = { en: 'Moon of ' + m.parentBody.name.en, fr: 'Satellite ' + m.parentBody.of };
-  m.phase = Math.random() * TAU;
+  m.phase = m.L0 * D2R;
   m.pos = [0, 0, 0];
+  // Orthonormal equatorial basis (U, V) for moons orbiting in a tilted parent's ring plane (Titan).
+  if (m.equatorial && m.parentBody.pole) {
+    const [nx, ny, nz] = m.parentBody.pole;
+    const ul = Math.hypot(nx, ny) || 1;
+    const ux = -ny / ul, uy = nx / ul, uz = 0;
+    m.u = [ux, uy, uz];
+    m.v = [ny * uz - nz * uy, nz * ux - nx * uz, nx * uy - ny * ux];
+  }
 }
 const BODIES = [SUN, ...PLANETS, ...MOONS];
 
@@ -753,6 +776,14 @@ for (let k = 0; k < 900; k++) {
   ASTEROIDS.push({ a, phase: Math.random() * TAU, inc: (Math.random() - 0.5) * 0.25, node: Math.random() * TAU,
                    rate: TAU / (365.25 * Math.pow(a, 1.5)), color: `rgb(${shade},${shade - 10},${shade - 25})` });
 }
+// Kuiper belt (decorative icy belt beyond Neptune, ~30.5–49 AU).
+const KUIPER = [];
+for (let k = 0; k < 700; k++) {
+  const a = 30.5 + Math.random() * 18.5;
+  const shade = 75 + Math.random() * 65 | 0;
+  KUIPER.push({ a, phase: Math.random() * TAU, inc: (Math.random() - 0.5) * 0.32, node: Math.random() * TAU,
+                rate: TAU / (365.25 * Math.pow(a, 1.5)), color: `rgb(${shade - 10},${shade + 4},${shade + 26})` });
+}
 // Background stars: unit directions with precomputed styles.
 const STARS = [];
 for (let k = 0; k < 900; k++) {
@@ -768,7 +799,7 @@ const canvas = document.getElementById('view');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
 const headerEl = $('header'), controlsEl = $('controls'), toggleControlsEl = $('toggleControls');
-const dateEl = $('date'), infoEl = $('info'), infoNameEl = $('infoName'), infoDotEl = $('infoDot');
+const dateEl = $('date'), datePickEl = $('datePick'), infoEl = $('info'), infoNameEl = $('infoName'), infoDotEl = $('infoDot');
 const infoKindEl = $('infoKind'), infoTextEl = $('infoText'), infoFactsEl = $('infoFacts');
 const bodiesEl = $('bodies'), playEl = $('play'), reverseEl = $('reverse');
 const speedEl = $('speed'), speedLabelEl = $('speedLabel'), hintEl = $('hint'), lessonEl = $('lesson');
@@ -839,10 +870,23 @@ function updateBodies() {
     mapPos(p.pos, p.a);
   }
   for (const m of MOONS) {
-    const pp = m.parentBody.pos, R = m.orbit * m.parentBody.drawR * k, t = m.phase + TAU * d / m.period;
-    m.pos[0] = pp[0] + R * Math.cos(t);
-    m.pos[1] = pp[1] + R * Math.sin(t);
-    m.pos[2] = pp[2];
+    const pp = m.parentBody.pos, R = m.orbit * m.parentBody.drawR * k, L = m.phase + TAU * d / m.period;
+    if (m.inc) {
+      const O = (m.node0 + m.nodeRate * d) * D2R, u = L - O, inc = m.inc * D2R;
+      const cO = Math.cos(O), sO = Math.sin(O), cu = Math.cos(u), su = Math.sin(u), ci = Math.cos(inc);
+      m.pos[0] = pp[0] + R * (cO * cu - sO * su * ci);
+      m.pos[1] = pp[1] + R * (sO * cu + cO * su * ci);
+      m.pos[2] = pp[2] + R * (su * Math.sin(inc));
+    } else if (m.u) {
+      const ct = Math.cos(L), st = Math.sin(L);
+      m.pos[0] = pp[0] + R * (ct * m.u[0] + st * m.v[0]);
+      m.pos[1] = pp[1] + R * (ct * m.u[1] + st * m.v[1]);
+      m.pos[2] = pp[2] + R * (ct * m.u[2] + st * m.v[2]);
+    } else {
+      m.pos[0] = pp[0] + R * Math.cos(L);
+      m.pos[1] = pp[1] + R * Math.sin(L);
+      m.pos[2] = pp[2];
+    }
   }
 }
 
@@ -1135,10 +1179,10 @@ function drawAxis() {
   ctx.lineCap = 'butt'; ctx.lineWidth = 1;
 }
 
-function drawAsteroids() {
+function drawBelt(belt, alpha) {
   const d = state.days, v = [0, 0, 0];
-  ctx.globalAlpha = narrow() ? 0.35 : 1;
-  for (const a of ASTEROIDS) {
+  ctx.globalAlpha = alpha;
+  for (const a of belt) {
     const t = a.phase + a.rate * d;
     v[0] = a.a * Math.cos(t); v[1] = a.a * Math.sin(t); v[2] = a.a * a.inc * Math.sin(t + a.node);
     mapPos(v, a.a);
@@ -1149,6 +1193,14 @@ function drawAsteroids() {
     ctx.fillRect(q.x, q.y, size, size);
   }
   ctx.globalAlpha = 1;
+}
+
+const KUIPER_IDS = ['Pluto', 'Haumea', 'Makemake', 'Eris'];
+function drawAsteroids() {
+  drawBelt(ASTEROIDS, narrow() ? 0.35 : 1);
+  if (!lesson.on || !lesson.focus || lesson.focus.some(id => KUIPER_IDS.includes(id))) {
+    drawBelt(KUIPER, lesson.on ? 0.35 : 0.72);
+  }
 }
 
 function drawSun(b) {
@@ -1166,31 +1218,62 @@ function drawSun(b) {
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
 }
 
-function ringHalf(x, y, r, front) {
-  const ro = r * 2.25, ri = r * 1.3, q = Math.max(0.02, sp_);
-  const splitY = Math.round(y * DPR) / DPR;
+// Projects a planet's ring plane (perpendicular to its 3D pole) into screen ellipse parameters:
+// major-axis rotation `rot` (local +y points toward the front half) and foreshortening `q`.
+function ringGeom(b) {
+  const [px, py, pz] = b.pole;
+  let nx = px * cy_ - py * sy_;
+  const y1 = px * sy_ + py * cy_;
+  let ny = -(y1 * sp_ + pz * cp_);
+  let nz = -(y1 * cp_ - pz * sp_);
+  if (nz < 0) { nx = -nx; ny = -ny; nz = -nz; }
+  const rot = Math.hypot(nx, ny) > 1e-6 ? Math.atan2(-ny, -nx) - Math.PI / 2 : 0;
+  return { rot, q: Math.max(0.02, nz), outer: b.rings === 'uranus' ? 2.05 : 2.25 };
+}
+
+function ringHalf(b, x, y, r, front) {
+  const { rot, q, outer } = ringGeom(b);
+  const ro = r * outer;
   ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
   ctx.beginPath();
-  ctx.rect(x - ro - 1, front ? splitY : splitY - ro - 2, ro * 2 + 2, ro + 2);
+  ctx.rect(-ro - 2, front ? 0 : -ro - 2, ro * 2 + 4, ro + 2);
   ctx.clip();
-  ctx.beginPath();
-  ctx.ellipse(x, y, ro, ro * q, 0, 0, TAU);
-  ctx.moveTo(x + ri, y);
-  ctx.ellipse(x, y, ri, ri * q, 0, 0, TAU);
-  ctx.fillStyle = 'rgba(214,196,150,0.6)';
-  ctx.fill('evenodd');
-  ctx.beginPath();
-  ctx.ellipse(x, y, r * 1.85, r * 1.85 * q, 0, 0, TAU);
-  ctx.strokeStyle = 'rgba(40,30,20,0.45)';
-  ctx.lineWidth = Math.max(0.5, r * 0.06);
-  ctx.stroke();
+  if (b.rings === 'saturn') {
+    const ri = r * 1.3;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, ro, ro * q, 0, 0, TAU);
+    ctx.moveTo(ri, 0);
+    ctx.ellipse(0, 0, ri, ri * q, 0, 0, TAU);
+    ctx.fillStyle = 'rgba(214,196,150,0.6)';
+    ctx.fill('evenodd');
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.85, r * 1.85 * q, 0, 0, TAU);
+    ctx.strokeStyle = 'rgba(40,30,20,0.45)';
+    ctx.lineWidth = Math.max(0.5, r * 0.06);
+    ctx.stroke();
+  } else {
+    const ri = r * 1.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, ro, ro * q, 0, 0, TAU);
+    ctx.moveTo(ri, 0);
+    ctx.ellipse(0, 0, ri, ri * q, 0, 0, TAU);
+    ctx.fillStyle = 'rgba(175,215,225,0.22)';
+    ctx.fill('evenodd');
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.98, r * 1.98 * q, 0, 0, TAU);
+    ctx.strokeStyle = 'rgba(200,235,245,0.42)';
+    ctx.lineWidth = Math.max(0.5, r * 0.04);
+    ctx.stroke();
+  }
   ctx.restore();
 }
 
 function drawBody(b) {
   const { sx: x, sy: y, pr: r } = b;
   if (b.isSun) return drawSun(b);
-  if (b.rings && r > 2) ringHalf(x, y, r, false);
+  if (b.rings && r > 2) ringHalf(b, x, y, r, false);
 
   ctx.fillStyle = b.color;
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
@@ -1227,7 +1310,7 @@ function drawBody(b) {
     }
     ctx.restore();
   }
-  if (b.rings && r > 2) ringHalf(x, y, r, true);
+  if (b.rings && r > 2) ringHalf(b, x, y, r, true);
 }
 
 function render() {
@@ -1285,15 +1368,22 @@ function render() {
 // first that fits inside the viewport without covering a panel, another label or a body;
 // if none is free the label is hidden. A planet's label sits outside its whole moon
 // system, so its own moons never cross it (and it doesn't jump around as they orbit).
+function bodyBounds(b) {
+  if (!b.rings) return { rx: b.pr, ry: b.pr };
+  const { rot, q, outer } = ringGeom(b);
+  const a = b.pr * outer, c = a * q, cr = Math.cos(rot), sr = Math.sin(rot);
+  return { rx: Math.max(b.pr, Math.hypot(a * cr, c * sr)), ry: Math.max(b.pr, Math.hypot(a * sr, c * cr)) };
+}
+
 function drawLabels(visible, sel) {
   ctx.textBaseline = 'middle';
   const boxes = [];
   const moonReach = new Map();   // planet → { orbit, pr } of its visible moon system, in px
-  const ringQ = Math.max(0.02, sp_);
+  const bounds = new Map();
   for (const b of visible) {
-    const rx = b.rings ? b.pr * 2.25 : b.pr;
-    const ry = b.rings ? Math.max(b.pr, b.pr * 2.25 * ringQ) : b.pr;
-    boxes.push({ x0: b.sx - rx, y0: b.sy - ry, x1: b.sx + rx, y1: b.sy + ry, owner: b, isLabel: false });
+    const bb = bodyBounds(b);
+    bounds.set(b, bb);
+    boxes.push({ x0: b.sx - bb.rx, y0: b.sy - bb.ry, x1: b.sx + bb.rx, y1: b.sy + bb.ry, owner: b, isLabel: false });
     if (b.isMoon && b.parentBody.inFront) {
       const cur = moonReach.get(b.parentBody) || { orbit: 0, pr: 0 };
       cur.orbit = Math.max(cur.orbit, b.orbit * b.parentBody.pr);
@@ -1307,11 +1397,12 @@ function drawLabels(visible, sel) {
     const name = tr(b.name);
     ctx.font = (b.isMoon ? '11px' : '12px') + ' system-ui, sans-serif';
     const w = ctx.measureText(name).width, h = 12;
+    const bb = bounds.get(b);
     const mr = moonReach.get(b);
     const reachX = mr ? mr.orbit + mr.pr : 0;
     const reachY = mr ? mr.orbit * sp_ + mr.pr : 0;
-    const offX = Math.max(b.rings ? b.pr * 2.25 : b.isSun ? b.pr * 1.2 : b.pr, reachX) + 6;
-    const offY = Math.max(b.rings ? Math.max(b.pr, b.pr * 2.25 * ringQ) : b.isSun ? b.pr * 1.2 : b.pr, reachY) + 11;
+    const offX = Math.max(b.isSun ? b.pr * 1.2 : bb.rx, reachX) + 6;
+    const offY = Math.max(b.isSun ? b.pr * 1.2 : bb.ry, reachY) + 11;
     const spots = [[b.sx + offX, b.sy], [b.sx - offX - w, b.sy], [b.sx - w / 2, b.sy - offY], [b.sx - w / 2, b.sy + offY]];
     for (const [x, y] of spots) {
       const box = { x0: x - 3, y0: y - h / 2, x1: x + w + 3, y1: y + h / 2, owner: b, isLabel: true };
@@ -2121,6 +2212,7 @@ function setLang(l) {
   $('sheetClose').setAttribute('aria-label', T('close'));
   $('lessonClose').setAttribute('aria-label', T('lessonClose'));
   speedEl.setAttribute('aria-label', T('speedTitle'));
+  datePickEl.setAttribute('aria-label', T('dateTitle'));
   playEl.setAttribute('aria-label', T(state.playing ? 'pauseLabel' : 'playLabel'));
   toggleControlsEl.textContent = T(controlsEl.classList.contains('collapsed') ? 'controlsShow' : 'controlsHide');
   lastDateText = '';
@@ -2132,6 +2224,37 @@ function setLang(l) {
   Site.lang = l;
   langListeners.forEach(fn => fn(l));
 }
+
+function closeDatePick() {
+  if (datePickEl.hidden) return;
+  datePickEl.hidden = true;
+  updatePanelBoxes();
+  requestRender();
+}
+dateEl.onclick = () => {
+  if (!datePickEl.hidden) { closeDatePick(); return; }
+  const d = new Date(J2000_MS + state.days * 864e5);
+  if (!Number.isNaN(d.getTime()) && d.getUTCFullYear() >= 1 && d.getUTCFullYear() <= 9999) {
+    const p2 = n => String(n).padStart(2, '0');
+    datePickEl.value = `${String(d.getUTCFullYear()).padStart(4, '0')}-${p2(d.getUTCMonth() + 1)}-${p2(d.getUTCDate())}`;
+  }
+  datePickEl.hidden = false;
+  updatePanelBoxes();
+  datePickEl.focus();
+  try { if (datePickEl.showPicker) datePickEl.showPicker(); } catch (e) { /* not supported or blocked */ }
+};
+datePickEl.onchange = () => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datePickEl.value);
+  if (!m) return;
+  const cur = new Date(J2000_MS + state.days * 864e5);
+  const h = Number.isNaN(cur.getTime()) ? 12 : cur.getUTCHours();
+  const min = Number.isNaN(cur.getTime()) ? 0 : cur.getUTCMinutes();
+  state.days = (Date.UTC(+m[1], +m[2] - 1, +m[3], h, min) - J2000_MS) / 864e5;
+  closeDatePick();
+};
+datePickEl.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.stopPropagation(); closeDatePick(); dateEl.focus(); }
+});
 
 playEl.onclick = () => setPlaying(!state.playing);
 reverseEl.onclick = () => setDir(-state.dir);
@@ -2225,6 +2348,7 @@ function startPinch() {
 
 canvas.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
+  closeDatePick();
   canvas.setPointerCapture(e.pointerId);
   camAnim = null;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
