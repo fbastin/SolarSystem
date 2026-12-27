@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solar System</title>
 <meta name="description" content="The Sun, the planets, the dwarf planets and their moons on their real orbits: an interactive simulation of the solar system.">
 <style>
@@ -32,7 +32,7 @@
   }
   #header { position: relative; padding: 10px 14px; }
   #header h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-  #date { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 13px; }
+  #date { color: var(--accent); font-variant-numeric: tabular-nums; font-size: 13px; white-space: pre; }
 
   #info { top: 12px; right: 12px; width: min(290px, calc(100vw - 24px)); padding: 14px 16px; display: none; }
   #info.open { display: block; }
@@ -89,6 +89,8 @@
     width: min(920px, calc(100vw - 24px)); padding: 10px 12px;
     display: flex; flex-direction: column; gap: 8px;
   }
+  #controlsBody { display: flex; flex-direction: column; gap: 8px; }
+  #toggleControls { display: none; align-self: center; font-size: 12px; padding: 3px 10px; }
   .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   #bodies { justify-content: center; }
 
@@ -99,6 +101,7 @@
     white-space: nowrap;
   }
   button:hover, label.toggle:hover { background: rgba(255, 255, 255, 0.14); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   button.active { border-color: var(--accent); color: var(--accent); }
   button .dot { width: 9px; height: 9px; border-radius: 50%; }
   /* The three families of planets, by the colour of their buttons. */
@@ -151,6 +154,9 @@
   @media (max-width: 600px) {
     #hint { display: none; }
     #info { top: 100px; }
+    #toggleControls { display: inline-flex; }
+    #controls.collapsed { width: auto; padding: 6px 10px; }
+    #controls.collapsed #controlsBody { display: none; }
     button, label.toggle { padding: 5px 8px; font-size: 13px; }
     #lesson { top: 8px; right: 8px; width: calc(100vw - 16px); max-height: 46vh; padding: 12px 14px; }
     #lesson p { font-size: 13px; }
@@ -159,7 +165,7 @@
 </style>
 </head>
 <body>
-<canvas id="view"></canvas>
+<canvas id="view" role="img" aria-label="Interactive 3D solar system simulation"></canvas>
 
 <div id="topLeft">
   <div id="header" class="panel">
@@ -170,20 +176,20 @@
 </div>
 
 <div id="info" class="panel">
-  <button id="close" data-i18n-title="close" title="Close">✕</button>
+  <button id="close" type="button" data-i18n-title="close" title="Close" aria-label="Close">✕</button>
   <h2><span class="dot" id="infoDot"></span><span id="infoName"></span></h2>
   <div class="kind" id="infoKind"></div>
   <p id="infoText"></p>
   <dl id="infoFacts"></dl>
   <div id="infoBtns">
-    <button id="zoomTo" data-i18n="zoomTo">Zoom to</button>
+    <button id="zoomTo" type="button" data-i18n="zoomTo">Zoom to</button>
     <button id="sheetBtn" type="button" data-i18n="sheetBtn">Detailed sheet</button>
   </div>
 </div>
 
 <div id="sheetBack" hidden></div>
 <div id="sheet" class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-  <button id="sheetClose" type="button" data-i18n-title="close" title="Close">✕</button>
+  <button id="sheetClose" type="button" data-i18n-title="close" title="Close" aria-label="Close">✕</button>
   <button id="sheetUp" type="button" hidden></button>
   <h2 id="sheetTitle" tabindex="-1"><span class="dot" id="sheetDot"></span><span id="sheetName"></span></h2>
   <div class="kind" id="sheetKind"></div>
@@ -202,7 +208,7 @@
 </div>
 
 <div id="lesson" class="panel" role="region" aria-labelledby="lessonTitle">
-  <button id="lessonClose" data-i18n-title="lessonClose" title="Close the lesson">✕</button>
+  <button id="lessonClose" type="button" data-i18n-title="lessonClose" title="Close the lesson" aria-label="Close the lesson">✕</button>
   <div id="lessonStep"></div>
   <h2 id="lessonTitle" tabindex="-1"></h2>
   <div id="lessonText"></div>
@@ -216,29 +222,32 @@
 </div>
 
 <div id="controls" class="panel">
-  <div class="row" id="bodies"></div>
-  <div class="row" id="families">
-    <span data-i18n="famLabel">Planets:</span>
-    <span><i class="fam-rocky"></i><span data-i18n="famRocky">terrestrial</span></span>
-    <span><i class="fam-giant"></i><span data-i18n="famGiant">giant</span></span>
-    <span><i class="fam-dwarf"></i><span data-i18n="famDwarf">dwarf</span></span>
-  </div>
-  <div class="row">
-    <button id="play" data-i18n-title="playTitle" title="Play / pause (Space)">❚❚</button>
-    <button id="reverse" data-i18n="reverse" data-i18n-title="reverseTitle" title="Reverse time (R)">⇄ Reverse</button>
-    <input id="speed" type="range" min="-1.4" max="3.56" step="0.01" value="1" data-i18n-title="speedTitle" title="Simulation speed">
-    <span id="speedLabel"></span>
-    <button id="now" data-i18n="now" data-i18n-title="nowTitle" title="Jump to today">Today</button>
-  </div>
-  <div class="row">
-    <label class="toggle"><input type="checkbox" id="optOrbits" checked><span data-i18n="orbits">Orbits</span></label>
-    <label class="toggle"><input type="checkbox" id="optLabels" checked><span data-i18n="labels">Labels</span></label>
-    <label class="toggle"><input type="checkbox" id="optMoons" checked><span data-i18n="moons">Moons</span></label>
-    <label class="toggle" data-i18n-title="realTitle" title="Off: distances are compressed so every planet fits on screen"><input type="checkbox" id="optReal"><span data-i18n="real">Real distances</span></label>
-    <span class="spacer"></span>
-    <button id="lessonBtn" type="button" data-i18n="lessonBtn" data-i18n-title="lessonBtnTitle" title="A step-by-step lesson: what an orbit is, and the plane of an orbit">Lesson: orbits</button>
-    <button id="reset"data-i18n="reset" data-i18n-title="resetTitle" title="Reset camera (Esc)">Reset view</button>
-    <button id="langBtn" type="button">FR</button>
+  <button id="toggleControls" type="button" aria-expanded="true" aria-controls="controlsBody">▾ Controls</button>
+  <div id="controlsBody">
+    <div class="row" id="bodies"></div>
+    <div class="row" id="families">
+      <span data-i18n="famLabel">Planets:</span>
+      <span><i class="fam-rocky"></i><span data-i18n="famRocky">terrestrial</span></span>
+      <span><i class="fam-giant"></i><span data-i18n="famGiant">giant</span></span>
+      <span><i class="fam-dwarf"></i><span data-i18n="famDwarf">dwarf</span></span>
+    </div>
+    <div class="row">
+      <button id="play" type="button" data-i18n-title="playTitle" title="Play / pause (Space)" aria-label="Pause" aria-pressed="true">❚❚</button>
+      <button id="reverse" type="button" data-i18n="reverse" data-i18n-title="reverseTitle" title="Reverse time (R)" aria-pressed="false">⇄ Reverse</button>
+      <input id="speed" type="range" min="-1.4" max="3.56" step="0.01" value="1" data-i18n-title="speedTitle" title="Simulation speed" aria-label="Simulation speed">
+      <span id="speedLabel"></span>
+      <button id="now" type="button" data-i18n="now" data-i18n-title="nowTitle" title="Jump to today">Today</button>
+    </div>
+    <div class="row">
+      <label class="toggle"><input type="checkbox" id="optOrbits" checked><span data-i18n="orbits">Orbits</span></label>
+      <label class="toggle"><input type="checkbox" id="optLabels" checked><span data-i18n="labels">Labels</span></label>
+      <label class="toggle"><input type="checkbox" id="optMoons" checked><span data-i18n="moons">Moons</span></label>
+      <label class="toggle" data-i18n-title="realTitle" title="Off: distances are compressed so every planet fits on screen"><input type="checkbox" id="optReal"><span data-i18n="real">Real distances</span></label>
+      <span class="spacer"></span>
+      <button id="lessonBtn" type="button" data-i18n="lessonBtn" data-i18n-title="lessonBtnTitle" title="A step-by-step lesson: what an orbit is, and the plane of an orbit">Lesson: orbits</button>
+      <button id="reset" type="button" data-i18n="reset" data-i18n-title="resetTitle" title="Reset camera (Esc)">Reset view</button>
+      <button id="langBtn" type="button">FR</button>
+    </div>
   </div>
 </div>
 
@@ -271,6 +280,8 @@ const STR = {
     realTitle: 'Off: distances are compressed so every planet fits on screen',
     reset: 'Reset view', resetTitle: 'Reset camera (Esc)',
     langBtn: 'FR', langLabel: 'Passer en français',
+    playLabel: 'Play', pauseLabel: 'Pause', controlsHide: '▾ Controls', controlsShow: '▴ Controls',
+    canvasLabel: 'Interactive 3D solar system simulation',
     famLabel: 'Planets:', famRocky: 'terrestrial', famGiant: 'giant', famDwarf: 'dwarf',
     sheetBtn: 'Detailed sheet', sizesTitle: 'Sizes compared', factsTitle: 'Facts', rememberTitle: 'Worth knowing',
     orbitsMoons: 'Its moons on their orbits', orbitsSystem: '{P} and its moons', orbitsSystem1: '{P} and its moon', orbitsMoons1: 'Its moon on its orbit', orbitsNone: 'Its moons', noMoon: 'No known moon.',
@@ -316,6 +327,8 @@ const STR = {
     realTitle: `Décoché${NB}: les distances sont réduites pour que toutes les planètes tiennent à l’écran`,
     reset: 'Vue de départ', resetTitle: 'Revenir à la vue de départ (Échap)',
     langBtn: 'EN', langLabel: 'Switch to English',
+    playLabel: 'Lecture', pauseLabel: 'Pause', controlsHide: '▾ Contrôles', controlsShow: '▴ Contrôles',
+    canvasLabel: 'Simulation interactive en 3D du système solaire',
     famLabel: `Planètes${NB}:`, famRocky: 'telluriques', famGiant: 'joviennes', famDwarf: 'naines',
     sheetBtn: 'Fiche détaillée', sizesTitle: 'Les tailles comparées', factsTitle: 'La fiche', rememberTitle: 'À retenir',
     orbitsMoons: 'Ses satellites sur leurs orbites', orbitsSystem: '{P} et ses satellites', orbitsSystem1: '{P} et son satellite', orbitsMoons1: 'Son satellite sur son orbite', orbitsNone: 'Ses satellites', noMoon: 'Aucun satellite connu.',
@@ -736,20 +749,29 @@ function solveKepler(M, e) {
 const ASTEROIDS = [];
 for (let k = 0; k < 900; k++) {
   const a = 2.15 + Math.random() * 1.15;
+  const shade = 90 + Math.random() * 90 | 0;
   ASTEROIDS.push({ a, phase: Math.random() * TAU, inc: (Math.random() - 0.5) * 0.25, node: Math.random() * TAU,
-                   rate: TAU / (365.25 * Math.pow(a, 1.5)), shade: 90 + Math.random() * 90 | 0 });
+                   rate: TAU / (365.25 * Math.pow(a, 1.5)), color: `rgb(${shade},${shade - 10},${shade - 25})` });
 }
-// Background stars: unit directions.
+// Background stars: unit directions with precomputed styles.
 const STARS = [];
-for (let k = 0; k < 700; k++) {
+for (let k = 0; k < 900; k++) {
   const z = Math.random() * 2 - 1, t = Math.random() * TAU, s = Math.sqrt(1 - z * z);
-  STARS.push({ x: s * Math.cos(t), y: s * Math.sin(t), z, mag: Math.pow(Math.random(), 3), tint: Math.random() });
+  const mag = Math.pow(Math.random(), 3), tint = Math.random();
+  const a = (0.25 + mag * 0.75).toFixed(3);
+  const color = tint < 0.15 ? `rgba(255,214,170,${a})` : tint > 0.85 ? `rgba(170,200,255,${a})` : `rgba(255,255,255,${a})`;
+  STARS.push({ x: s * Math.cos(t), y: s * Math.sin(t), z, size: 0.6 + mag * 1.2, color });
 }
 
 // ───────────────────────── State ─────────────────────────
 const canvas = document.getElementById('view');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
+const headerEl = $('header'), controlsEl = $('controls'), toggleControlsEl = $('toggleControls');
+const dateEl = $('date'), infoEl = $('info'), infoNameEl = $('infoName'), infoDotEl = $('infoDot');
+const infoKindEl = $('infoKind'), infoTextEl = $('infoText'), infoFactsEl = $('infoFacts');
+const bodiesEl = $('bodies'), playEl = $('play'), reverseEl = $('reverse');
+const speedEl = $('speed'), speedLabelEl = $('speedLabel'), hintEl = $('hint'), lessonEl = $('lesson');
 
 const state = {
   days: (Date.now() - J2000_MS) / 864e5,
@@ -773,7 +795,8 @@ let W = 0, H = 0, DPR = 1, F = 1;
 // Screen point the camera target is drawn at: the middle of the window, or of the part the
 // lesson panel leaves free. CX and CY glide toward goalX and goalY.
 let CX = 0, CY = 0, goalX = 0, goalY = 0;
-const DEFAULT_DIST = { false: 15, true: 78 };
+const NEAR = 0.01;
+const defaultDist = () => state.real ? 78 : 15;
 
 // Distance mapping: compressed mode scales each orbit uniformly by 1/sqrt(a),
 // so orbit sizes are compressed but every ellipse keeps its true shape.
@@ -786,10 +809,15 @@ function mapPos(v, a) {
 // Body sizes are exaggerated; real distances shrink them, and so do the lesson's close-ups.
 let lessonSize = 1;   // glides toward lesson.size while the lesson is open, toward 1 otherwise
 const sizeK = () => (state.real ? 0.35 : 1) * lessonSize;
+function minDist() {
+  const b = state.selected;
+  return Math.max(0.02, b ? b.drawR * sizeK() * (b.rings ? 2.6 : 1.8) : 0.02);
+}
+const clampDist = d => Math.max(minDist(), Math.min(600, d));
 
 let orbitPaths = [];
 function buildOrbitPaths() {
-  const N = 256;
+  const N = 768;
   orbitPaths = PLANETS.map(p => {
     const pts = new Float32Array((N + 1) * 3), tmp = [0, 0, 0];
     for (let k = 0; k <= N; k++) {
@@ -831,12 +859,24 @@ function project(x, y, z) {
   const x1 = x * cy_ - y * sy_, y1 = x * sy_ + y * cy_;
   const depth = y1 * cp_ - z * sp_;
   const cd = state.dist + depth;
-  if (cd < 0.01) return null;
+  if (cd < NEAR) return null;
   const s = F / cd;
   proj.x = CX + x1 * s;
   proj.y = CY - (y1 * sp_ + z * cp_) * s;
   proj.s = s; proj.d = depth;
   return proj;
+}
+
+let panelBoxes = [];
+function updatePanelBoxes() {
+  panelBoxes = [];
+  for (const el of [headerEl, infoEl, lessonEl, controlsEl]) {
+    if (!el || !el.getBoundingClientRect) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      panelBoxes.push({ x0: r.left - 4, y0: r.top - 4, x1: r.right + 4, y1: r.bottom + 4 });
+    }
+  }
 }
 
 function resize() {
@@ -847,30 +887,94 @@ function resize() {
   updateViewCenter(true);
 }
 window.addEventListener('resize', resize);
-resize();
 
 // ───────────────────────── Rendering ─────────────────────────
 function drawStars() {
-  const R = Math.max(W, H) * 0.75;
   for (const st of STARS) {
     const x1 = st.x * cy_ - st.y * sy_, y1 = st.x * sy_ + st.y * cy_;
-    if (y1 * cp_ - st.z * sp_ < 0) continue;
-    const sx = W / 2 + x1 * R, sy = H / 2 - (y1 * sp_ + st.z * cp_) * R;
+    const cz = y1 * cp_ - st.z * sp_;
+    if (cz <= 0.05) continue;
+    const s = F / cz;
+    const sx = CX + x1 * s, sy = CY - (y1 * sp_ + st.z * cp_) * s;
     if (sx < 0 || sx > W || sy < 0 || sy > H) continue;
-    const a = 0.25 + st.mag * 0.75, size = 0.6 + st.mag * 1.2;
-    ctx.fillStyle = st.tint < 0.15 ? `rgba(255,214,170,${a})` : st.tint > 0.85 ? `rgba(170,200,255,${a})` : `rgba(255,255,255,${a})`;
-    ctx.fillRect(sx, sy, size, size);
+    ctx.fillStyle = st.color;
+    ctx.fillRect(sx, sy, st.size, st.size);
   }
 }
 
-// Traces an orbit's path; keep(z) picks the points to draw (all if omitted).
+const clipOut = [0, 0, 0, 0];
+function clipSegment(x0, y0, x1, y1) {
+  const xmin = -16, xmax = W + 16, ymin = -16, ymax = H + 16;
+  const dx = x1 - x0, dy = y1 - y0;
+  let t0 = 0, t1 = 1;
+  const clip = (p, q) => {
+    if (p === 0) return q >= 0;
+    const r = q / p;
+    if (p < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+    else { if (r < t0) return false; if (r < t1) t1 = r; }
+    return true;
+  };
+  if (!clip(-dx, x0 - xmin) || !clip(dx, xmax - x0) || !clip(-dy, y0 - ymin) || !clip(dy, ymax - y0)) return null;
+  clipOut[0] = x0 + t0 * dx; clipOut[1] = y0 + t0 * dy;
+  clipOut[2] = x0 + t1 * dx; clipOut[3] = y0 + t1 * dy;
+  return clipOut;
+}
+
+// Clips a 3D segment to the near plane and 2D viewport, then emits it to the current path.
+function emit3D(ax, ay, az, bx, by, bz, pen) {
+  const tx = state.target[0], ty = state.target[1], tz = state.target[2];
+  const dist = state.dist, sNear = F / NEAR;
+  const x0 = ax - tx, y0 = ay - ty, z0 = az - tz;
+  const cx0 = x0 * cy_ - y0 * sy_, y10 = x0 * sy_ + y0 * cy_;
+  const cy0 = y10 * sp_ + z0 * cp_, cd0 = dist + y10 * cp_ - z0 * sp_;
+  const x1 = bx - tx, y1 = by - ty, z1 = bz - tz;
+  const cx1 = x1 * cy_ - y1 * sy_, y11 = x1 * sy_ + y1 * cy_;
+  const cy1 = y11 * sp_ + z1 * cp_, cd1 = dist + y11 * cp_ - z1 * sp_;
+  const aIn = cd0 >= NEAR, bIn = cd1 >= NEAR;
+  if (!aIn && !bIn) { pen.on = false; return; }
+  let sx0, sy0, sx1, sy1;
+  if (aIn && bIn) {
+    const s0 = F / cd0, s1 = F / cd1;
+    sx0 = CX + cx0 * s0; sy0 = CY - cy0 * s0;
+    sx1 = CX + cx1 * s1; sy1 = CY - cy1 * s1;
+  } else {
+    const t = (NEAR - cd0) / (cd1 - cd0);
+    const ix = cx0 + t * (cx1 - cx0), iy = cy0 + t * (cy1 - cy0);
+    if (bIn) {
+      const s1 = F / cd1;
+      sx0 = CX + ix * sNear; sy0 = CY - iy * sNear;
+      sx1 = CX + cx1 * s1; sy1 = CY - cy1 * s1;
+    } else {
+      const s0 = F / cd0;
+      sx0 = CX + cx0 * s0; sy0 = CY - cy0 * s0;
+      sx1 = CX + ix * sNear; sy1 = CY - iy * sNear;
+    }
+  }
+  const c = clipSegment(sx0, sy0, sx1, sy1);
+  if (!c) { pen.on = false; return; }
+  if (!pen.on || c[0] !== pen.x || c[1] !== pen.y) ctx.moveTo(c[0], c[1]);
+  ctx.lineTo(c[2], c[3]);
+  pen.x = c[2]; pen.y = c[3]; pen.on = true;
+}
+
+// Traces an orbit's path with near-plane and 2D viewport clipping; keep(z) splits at z = 0 if given.
 function traceOrbit(pts, keep) {
   ctx.beginPath();
-  let pen = false;
-  for (let k = 0; k < pts.length; k += 3) {
-    const q = keep && !keep(pts[k + 2]) ? null : project(pts[k], pts[k + 1], pts[k + 2]);
-    if (!q) { pen = false; continue; }
-    if (pen) ctx.lineTo(q.x, q.y); else { ctx.moveTo(q.x, q.y); pen = true; }
+  const pen = { on: false, x: 0, y: 0 };
+  for (let k = 3; k < pts.length; k += 3) {
+    const ax = pts[k - 3], ay = pts[k - 2], az = pts[k - 1];
+    const bx = pts[k], by = pts[k + 1], bz = pts[k + 2];
+    if (!keep) { emit3D(ax, ay, az, bx, by, bz, pen); continue; }
+    const ka = keep(az), kb = keep(bz);
+    if (ka && kb) { emit3D(ax, ay, az, bx, by, bz, pen); }
+    else if (ka !== kb) {
+      const t = az / (az - bz);
+      const mx = ax + t * (bx - ax), my = ay + t * (by - ay);
+      if (ka) { emit3D(ax, ay, az, mx, my, 0, pen); pen.on = false; }
+      else { pen.on = false; emit3D(mx, my, 0, bx, by, bz, pen); }
+    } else {
+      pen.on = false;
+    }
   }
 }
 
@@ -909,11 +1013,13 @@ function drawPlanes() {
   for (const id of lesson.planes) {
     const idx = PLANETS.findIndex(p => p.id === id), pts = orbitPaths[idx];
     ctx.beginPath();
+    let ok = true;
     for (let k = 0; k < pts.length; k += 3) {
       const q = project(pts[k], pts[k + 1], pts[k + 2]);
-      if (!q) return;
+      if (!q) { ok = false; break; }
       if (k) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y);
     }
+    if (!ok) continue;
     ctx.fillStyle = PLANETS[idx].color;
     ctx.globalAlpha = 0.2;
     ctx.fill();
@@ -923,19 +1029,13 @@ function drawPlanes() {
 
 // The ecliptic (the plane of Earth's orbit) as a square grid centred on the Sun.
 function drawGrid() {
-  const ext = state.real ? 48 : 8, n = 16, seg = 12;
+  const ext = state.real ? 48 : 8, n = 16;
+  const pen = { on: false, x: 0, y: 0 };
   ctx.beginPath();
-  const line = (x0, y0, x1, y1) => {
-    let pen = false;
-    for (let j = 0; j <= seg; j++) {
-      const t = j / seg, q = project(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0);
-      if (!q) { pen = false; continue; }
-      if (pen) ctx.lineTo(q.x, q.y); else { ctx.moveTo(q.x, q.y); pen = true; }
-    }
-  };
   for (let k = 0; k <= n; k++) {
     const c = -ext + 2 * ext * k / n;
-    line(c, -ext, c, ext); line(-ext, c, ext, c);
+    pen.on = false; emit3D(c, -ext, 0, c, ext, 0, pen);
+    pen.on = false; emit3D(-ext, c, 0, ext, c, 0, pen);
   }
   ctx.strokeStyle = 'rgba(150, 180, 255, 0.16)';
   ctx.lineWidth = 1;
@@ -978,7 +1078,7 @@ function drawMarks() {
     if (!q) return;
     const x = q.x, y = q.y;
     // Label pushed away from the Sun, on screen.
-    const sun = SUN.onScreen ? SUN : { sx: CX, sy: CY };
+    const sun = SUN.inFront ? SUN : { sx: CX, sy: CY };
     let dx = x - sun.sx, dy = y - sun.sy;
     const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
     ctx.beginPath(); ctx.arc(x, y, 5, 0, TAU);
@@ -1043,9 +1143,9 @@ function drawAsteroids() {
     v[0] = a.a * Math.cos(t); v[1] = a.a * Math.sin(t); v[2] = a.a * a.inc * Math.sin(t + a.node);
     mapPos(v, a.a);
     const q = project(v[0], v[1], v[2]);
-    if (!q) continue;
+    if (!q || q.x < -3 || q.x > W + 3 || q.y < -3 || q.y > H + 3) continue;
     const size = Math.max(1, Math.min(2.5, q.s * 0.006));
-    ctx.fillStyle = `rgb(${a.shade},${a.shade - 10},${a.shade - 25})`;
+    ctx.fillStyle = a.color;
     ctx.fillRect(q.x, q.y, size, size);
   }
   ctx.globalAlpha = 1;
@@ -1068,9 +1168,10 @@ function drawSun(b) {
 
 function ringHalf(x, y, r, front) {
   const ro = r * 2.25, ri = r * 1.3, q = Math.max(0.02, sp_);
+  const splitY = Math.round(y * DPR) / DPR;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(x - ro - 1, front ? y : y - ro - 1, ro * 2 + 2, ro + 1);
+  ctx.rect(x - ro - 1, front ? splitY : splitY - ro - 2, ro * 2 + 2, ro + 2);
   ctx.clip();
   ctx.beginPath();
   ctx.ellipse(x, y, ro, ro * q, 0, 0, TAU);
@@ -1086,7 +1187,7 @@ function ringHalf(x, y, r, front) {
   ctx.restore();
 }
 
-function drawBody(b, sun) {
+function drawBody(b) {
   const { sx: x, sy: y, pr: r } = b;
   if (b.isSun) return drawSun(b);
   if (b.rings && r > 2) ringHalf(x, y, r, false);
@@ -1101,17 +1202,29 @@ function drawBody(b, sun) {
       ctx.fillStyle = 'rgba(120,70,30,0.28)';
       for (const k of [-0.62, -0.28, 0.08, 0.42]) ctx.fillRect(x - r, y + k * r, r * 2, r * 0.16);
     }
-    // Day/night shading: light comes from the Sun's on-screen direction.
-    let ux = sun.sx - x, uy = sun.sy - y;
-    const len = Math.hypot(ux, uy);
-    if (len > 1e-3) { ux /= len; uy /= len; } else { ux = -0.7; uy = -0.7; }
-    const lx = x + ux * r * 0.65, ly = y + uy * r * 0.65;
-    const g = ctx.createRadialGradient(lx, ly, r * 0.05, lx, ly, r * 1.7);
-    g.addColorStop(0, 'rgba(255,255,255,0.38)');
-    g.addColorStop(0.4, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.82)');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    // 3D day/night shading: transform body → Sun vector (-b.pos) into camera space.
+    const dx = -b.pos[0], dy = -b.pos[1], dz = -b.pos[2];
+    let rx = dx * cy_ - dy * sy_;
+    const y1 = dx * sy_ + dy * cy_;
+    let ry = -(y1 * sp_ + dz * cp_);
+    let rz = -(y1 * cp_ - dz * sp_);
+    const len = Math.hypot(rx, ry, rz);
+    if (len > 1e-6) { rx /= len; ry /= len; rz /= len; } else { rx = -0.7; ry = -0.7; rz = 0; }
+    const xyLen = Math.hypot(rx, ry);
+    if (rz < 0 && xyLen < 1e-4) {
+      ctx.fillStyle = 'rgba(0,0,0,0.82)';
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    } else {
+      const off = rz >= 0 ? 0.65 : (0.65 - 0.55 * rz) / xyLen;
+      const lx = x + rx * r * off, ly = y + ry * r * off;
+      const gr = r * (1.6 + 0.5 * rz);
+      const g = ctx.createRadialGradient(lx, ly, r * 0.05, lx, ly, gr);
+      g.addColorStop(0, `rgba(255,255,255,${(0.38 * Math.max(0, 1 + rz)).toFixed(3)})`);
+      g.addColorStop(0.4, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,0.82)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
     ctx.restore();
   }
   if (b.rings && r > 2) ringHalf(x, y, r, true);
@@ -1128,29 +1241,32 @@ function render() {
   if (state.orbits) drawOrbits();
   drawAsteroids();
 
-  // Project bodies, then paint far-to-near.
+  // Project bodies, cull off-screen bodies, then paint far-to-near.
   const k = sizeK(), visible = [];
   for (const b of BODIES) {
+    b.inFront = false;
     b.onScreen = false;
     if (absent(b)) continue;
     if (b.isMoon) {
       if (!state.moons) continue;
       const par = b.parentBody;
-      if (!par.onScreen || par.pr * b.orbit < 7) continue;
+      if (b !== state.selected && (!par.inFront || par.pr * b.orbit < 7)) continue;
     }
     const q = project(b.pos[0], b.pos[1], b.pos[2]);
     if (!q) continue;
     b.sx = q.x; b.sy = q.y; b.depth = q.d;
     b.pr = Math.max(b.minPx, b.drawR * k * q.s);
     if (lesson.on && lesson.axis && b.id === 'Earth') b.pr = Math.max(b.pr, 12);   // big enough to see its lit half
+    b.inFront = true;
+    const ext = b.isSun ? b.pr * 4.5 : b.rings ? b.pr * 2.25 : b.pr;
+    if (b.sx + ext < 0 || b.sx - ext > W || b.sy + ext < 0 || b.sy - ext > H) continue;
     b.onScreen = true;
     visible.push(b);
   }
   visible.sort((a, b) => b.depth - a.depth);
-  const sun = SUN.onScreen ? SUN : { sx: W / 2, sy: H / 2 };
   for (const b of visible) {
     ctx.globalAlpha = faded(b) ? 0.3 : 1;
-    drawBody(b, sun);
+    drawBody(b);
   }
   ctx.globalAlpha = 1;
 
@@ -1166,32 +1282,42 @@ function render() {
 }
 
 // Labels try four spots around their body (right, left, above, below) and take the
-// first that doesn't cover another label or body; if none is free the label is hidden.
-// A planet's label sits outside its whole moon system, so its own moons never cross it
-// (and it doesn't jump around as they orbit).
+// first that fits inside the viewport without covering a panel, another label or a body;
+// if none is free the label is hidden. A planet's label sits outside its whole moon
+// system, so its own moons never cross it (and it doesn't jump around as they orbit).
 function drawLabels(visible, sel) {
   ctx.textBaseline = 'middle';
   const boxes = [];
-  const moonReach = new Map();   // planet → radius of its visible moon system, in px
+  const moonReach = new Map();   // planet → { orbit, pr } of its visible moon system, in px
+  const ringQ = Math.max(0.02, sp_);
   for (const b of visible) {
-    boxes.push({ x0: b.sx - b.pr, y0: b.sy - b.pr, x1: b.sx + b.pr, y1: b.sy + b.pr, owner: b });
-    if (b.isMoon) {
-      moonReach.set(b.parentBody, Math.max(moonReach.get(b.parentBody) || 0, b.orbit * b.parentBody.pr + b.pr));
+    const rx = b.rings ? b.pr * 2.25 : b.pr;
+    const ry = b.rings ? Math.max(b.pr, b.pr * 2.25 * ringQ) : b.pr;
+    boxes.push({ x0: b.sx - rx, y0: b.sy - ry, x1: b.sx + rx, y1: b.sy + ry, owner: b, isLabel: false });
+    if (b.isMoon && b.parentBody.inFront) {
+      const cur = moonReach.get(b.parentBody) || { orbit: 0, pr: 0 };
+      cur.orbit = Math.max(cur.orbit, b.orbit * b.parentBody.pr);
+      cur.pr = Math.max(cur.pr, b.pr);
+      moonReach.set(b.parentBody, cur);
     }
   }
   const rank = b => b === sel ? 0 : b.isSun ? 1 : b.isMoon ? 3 : 2;
-  const order = visible.filter(b => !(b.isMoon && b.parentBody.pr < 22) && !faded(b)).sort((a, b) => rank(a) - rank(b));
+  const order = visible.filter(b => !(b.isMoon && b !== sel && b.parentBody.pr < 22) && !faded(b)).sort((a, b) => rank(a) - rank(b));
   for (const b of order) {
     const name = tr(b.name);
     ctx.font = (b.isMoon ? '11px' : '12px') + ' system-ui, sans-serif';
     const w = ctx.measureText(name).width, h = 12;
-    const reach = moonReach.get(b) || 0;
-    const offX = Math.max(b.rings ? b.pr * 2.25 : b.isSun ? b.pr * 1.2 : b.pr, reach) + 6;
-    const offY = Math.max(b.isSun ? b.pr * 1.2 : b.pr, reach * sp_) + 11;
+    const mr = moonReach.get(b);
+    const reachX = mr ? mr.orbit + mr.pr : 0;
+    const reachY = mr ? mr.orbit * sp_ + mr.pr : 0;
+    const offX = Math.max(b.rings ? b.pr * 2.25 : b.isSun ? b.pr * 1.2 : b.pr, reachX) + 6;
+    const offY = Math.max(b.rings ? Math.max(b.pr, b.pr * 2.25 * ringQ) : b.isSun ? b.pr * 1.2 : b.pr, reachY) + 11;
     const spots = [[b.sx + offX, b.sy], [b.sx - offX - w, b.sy], [b.sx - w / 2, b.sy - offY], [b.sx - w / 2, b.sy + offY]];
     for (const [x, y] of spots) {
-      const box = { x0: x - 3, y0: y - h / 2, x1: x + w + 3, y1: y + h / 2, owner: b };
-      if (boxes.some(o => o.owner !== b && o.owner.parentBody !== b && box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) continue;
+      const box = { x0: x - 3, y0: y - h / 2, x1: x + w + 3, y1: y + h / 2, owner: b, isLabel: true };
+      if (box.x0 < 4 || box.x1 > W - 4 || box.y0 < 4 || box.y1 > H - 4) continue;
+      if (panelBoxes.some(p => box.x0 < p.x1 && box.x1 > p.x0 && box.y0 < p.y1 && box.y1 > p.y0)) continue;
+      if (boxes.some(o => o.owner !== b && (o.isLabel || o.owner.parentBody !== b) && box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) continue;
       ctx.fillStyle = b === sel ? '#ffc857' : b.isMoon ? 'rgba(200,208,225,0.7)' : 'rgba(232,236,245,0.9)';
       ctx.fillText(name, x, y);
       boxes.push(box);
@@ -1203,7 +1329,7 @@ function drawLabels(visible, sel) {
 // ───────────────────────── UI ─────────────────────────
 function formatDate(days) {
   const d = new Date(J2000_MS + days * 864e5);
-  if (isNaN(d)) return '—';
+  if (Number.isNaN(d.getTime())) return '—';
   const p2 = n => String(n).padStart(2, '0');
   let s = `${d.getUTCDate()} ${T('months')[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
   if (state.speed < 2) {
@@ -1221,36 +1347,46 @@ function formatDay([v, u, retro]) {
   return `${num(v, Number.isInteger(v) ? 0 : 1)}${NB}${unit(v, u)}${retro ? T('retro') : ''}`;
 }
 
+let liveDist = null, liveSpeed = null;
+let lastDateText = '', lastDistText = '', lastSpeedText = '';
+
 function select(body) {
   const b = body || SUN;
   // Keep the camera where it is and let the offset decay, for a smooth glide.
   state.offset = [state.target[0] - b.pos[0], state.target[1] - b.pos[1], state.target[2] - b.pos[2]];
   state.selected = b;
-  for (const btn of $('bodies').children) btn.classList.toggle('active', btn.dataset.id === b.id);
+  state.dist = clampDist(state.dist);
+  for (const btn of bodiesEl.children) {
+    const active = btn.dataset.id === b.id;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  infoEl.classList.add('open');
   showInfo(b);
-  $('info').classList.add('open');
   fitInfo();
+  requestRender();
 }
 // The info panel ends above the controls, and scrolls if it must: on a phone, the controls
 // (fourteen bodies, the legend) would otherwise cover its last rows and its buttons.
 function fitInfo() {
-  const info = $('info'), top = info.getBoundingClientRect().top, c = $('controls').getBoundingClientRect();
-  const overlaps = c.left < info.getBoundingClientRect().right && c.right > info.getBoundingClientRect().left;
-  info.style.maxHeight = overlaps ? Math.max(140, c.top - top - 8) + 'px' : '';
-  info.style.overflowY = overlaps ? 'auto' : '';
+  const ir = infoEl.getBoundingClientRect(), c = controlsEl.getBoundingClientRect();
+  const overlaps = c.left < ir.right && c.right > ir.left;
+  infoEl.style.maxHeight = overlaps ? Math.max(140, c.top - ir.top - 8) + 'px' : '';
+  infoEl.style.overflowY = overlaps ? 'auto' : '';
+  updatePanelBoxes();
 }
 window.addEventListener('resize', fitInfo);
-if (window.ResizeObserver) new ResizeObserver(fitInfo).observe($('controls'));
+if (window.ResizeObserver) new ResizeObserver(fitInfo).observe(controlsEl);
 
 function showInfo(b) {
-  $('infoName').textContent = tr(b.name);
-  $('infoDot').style.background = b.color;
-  $('infoKind').textContent = tr(b.kind);
-  $('infoText').textContent = tr(b.text);
+  infoNameEl.textContent = tr(b.name);
+  infoDotEl.style.background = b.color;
+  infoKindEl.textContent = tr(b.kind);
+  infoTextEl.textContent = tr(b.text);
   buildFacts(b);
+  updateLiveFacts();
 }
 
-let liveDist = null, liveSpeed = null;
 function buildFacts(b) {
   // The equatorial diameter, as on the detailed sheet; the mean one for the moons.
   const diam = SHEETS[b.id] && SHEETS[b.id].diam ? SHEETS[b.id].diam : b.radiusKm * 2;
@@ -1264,53 +1400,75 @@ function buildFacts(b) {
               [T('dayLen'), formatDay(b.day)], [T('knownMoons'), b.moons],
               [T('distSun'), ''], [T('orbSpeed'), '']);
   }
-  const dl = $('infoFacts');
-  dl.textContent = '';
+  infoFactsEl.textContent = '';
   liveDist = liveSpeed = null;
+  lastDistText = lastSpeedText = '';
   for (const [k, v] of rows) {
     const dt = document.createElement('dt'), dd = document.createElement('dd');
     dt.textContent = k; dd.textContent = v;
     if (k === T('distSun')) liveDist = dd;
     if (k === T('orbSpeed')) liveSpeed = dd;
-    dl.append(dt, dd);
+    infoFactsEl.append(dt, dd);
   }
 }
 function updateLiveFacts() {
   const b = state.selected;
-  if (!liveDist || !b || !b.a) return;
+  if (!liveDist || !b || !b.a || !infoEl.classList.contains('open') || document.body.classList.contains('lesson')) return;
   // "0.985 AU · 147 M km" fits on one line; "147 millions de km" goes on a line of its own.
-  liveDist.textContent = `${num(b.r, 3)}${NB}${T('au')}${lang === 'fr' ? '\n' : ' · '}${fmt(b.r * AU_KM / 1e6)}${NB}${T('mkm')}`;
-  liveSpeed.textContent = num(29.7847 * Math.sqrt(2 / b.r - 1 / b.a), 2) + NB + 'km/s';
+  const distText = `${num(b.r, 3)}${NB}${T('au')}${lang === 'fr' ? '\n' : ' · '}${fmt(b.r * AU_KM / 1e6)}${NB}${T('mkm')}`;
+  const speedText = num(29.7847 * Math.sqrt(2 / b.r - 1 / b.a), 2) + NB + 'km/s';
+  if (distText !== lastDistText) { liveDist.textContent = distText; lastDistText = distText; }
+  if (speedText !== lastSpeedText) { liveSpeed.textContent = speedText; lastSpeedText = speedText; }
 }
 
 for (const b of [SUN, ...PLANETS]) {
   const btn = document.createElement('button');
+  btn.type = 'button';
   btn.dataset.id = b.id;
+  btn.setAttribute('aria-pressed', 'false');
   if (b.family) btn.classList.add('fam-' + b.family);
   const dot = document.createElement('span'), label = document.createElement('span');
   dot.className = 'dot'; dot.style.background = b.color;
   btn.append(dot, label);
   btn.onclick = () => select(b);
-  $('bodies').append(btn);
+  bodiesEl.append(btn);
 }
 
-function setPlaying(p) { state.playing = p; $('play').textContent = p ? '❚❚' : '▶'; }
-function setDir(d) { state.dir = d; $('reverse').classList.toggle('active', d < 0); }
-function setSpeed() { state.speed = Math.pow(10, +$('speed').value); $('speedLabel').textContent = formatSpeed(state.speed); }
+function setPlaying(p) {
+  state.playing = p;
+  playEl.textContent = p ? '❚❚' : '▶';
+  playEl.setAttribute('aria-label', T(p ? 'pauseLabel' : 'playLabel'));
+  playEl.setAttribute('aria-pressed', String(p));
+  if (p) requestRender();
+}
+function setDir(d) {
+  state.dir = d;
+  reverseEl.classList.toggle('active', d < 0);
+  reverseEl.setAttribute('aria-pressed', String(d < 0));
+}
+function setSpeed() {
+  state.speed = Math.pow(10, +speedEl.value);
+  speedLabelEl.textContent = formatSpeed(state.speed);
+  requestRender();
+}
 function resetView() {
   camAnim = null;
-  state.yaw = 0.6; state.pitch = 38 * D2R; state.dist = DEFAULT_DIST[state.real];
-  select(SUN); $('info').classList.remove('open');
+  state.yaw = 0.6; state.pitch = 38 * D2R; state.dist = defaultDist();
+  select(SUN); infoEl.classList.remove('open');
+  updatePanelBoxes();
+  requestRender();
 }
 function setReal(on) {
   $('optReal').checked = on;
   if (state.real === on) return;
-  const before = DEFAULT_DIST[state.real];
+  const before = defaultDist();
   state.real = on;
-  state.dist *= DEFAULT_DIST[state.real] / before;
+  const factor = state.selected.isSun ? defaultDist() / before : (state.real ? 0.35 : 1 / 0.35);
+  state.dist = clampDist(state.dist * factor);
   buildOrbitPaths();
   updateBodies();
   state.offset = [0, 0, 0];
+  requestRender();
 }
 
 // ───────────────────────── Detailed sheet ─────────────────────────
@@ -1491,6 +1649,7 @@ function showSheet(b) {
   renderSheet();
   $('sheet').scrollTop = 0;
   $('sheetTitle').focus({ preventScroll: true });
+  requestRender();
 }
 const openSheet = () => showSheet(state.selected);
 function closeSheet() {
@@ -1498,6 +1657,7 @@ function closeSheet() {
   $('sheet').hidden = $('sheetBack').hidden = true;
   sheet.body = null;
   $('sheetBtn').focus({ preventScroll: true });
+  requestRender();
 }
 
 // A canvas sized to its box, for crisp drawing; returns its context and size in CSS px.
@@ -1666,7 +1826,7 @@ function drawOrbitsPanel(now) {
 // Each key eases yaw, pitch and dist toward the values it gives, over dur ms; a key with only
 // dur is a pause. Dragging or zooming stops the move.
 let camAnim = null;
-function cameraTo(...keys) { camAnim = { keys, i: 0, from: null }; }
+function cameraTo(...keys) { camAnim = { keys, i: 0, from: null }; requestRender(); }
 // Shortest signed turn from angle a to angle b.
 const turn = (a, b) => ((b - a) % TAU + TAU * 1.5) % TAU - Math.PI;
 function stepCamera(now) {
@@ -1698,6 +1858,8 @@ function updateViewCenter(now) {
   const a = freeArea();
   goalX = (a.l + a.r) / 2; goalY = (a.t + a.b) / 2;
   if (now) { CX = goalX; CY = goalY; }
+  updatePanelBoxes();
+  requestRender();
 }
 // Camera distance at which a circle of radius R around the target, seen from `pitch`,
 // fits in the free area. The near side looks bigger: that is the R·cos(pitch) term.
@@ -1951,21 +2113,30 @@ function setLang(l) {
   try { history.replaceState(null, '', '?lang=' + l + location.hash); } catch (e) { /* file:// pages */ }
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = T(el.dataset.i18nTitle); });
-  for (const btn of $('bodies').children) btn.lastChild.textContent = tr(BODIES.find(b => b.id === btn.dataset.id).name);
+  for (const btn of bodiesEl.children) btn.lastChild.textContent = tr(BODIES.find(b => b.id === btn.dataset.id).name);
   const lb = $('langBtn');
   lb.textContent = T('langBtn'); lb.title = T('langLabel'); lb.setAttribute('aria-label', T('langLabel'));
+  canvas.setAttribute('aria-label', T('canvasLabel'));
+  $('close').setAttribute('aria-label', T('close'));
+  $('sheetClose').setAttribute('aria-label', T('close'));
+  $('lessonClose').setAttribute('aria-label', T('lessonClose'));
+  speedEl.setAttribute('aria-label', T('speedTitle'));
+  playEl.setAttribute('aria-label', T(state.playing ? 'pauseLabel' : 'playLabel'));
+  toggleControlsEl.textContent = T(controlsEl.classList.contains('collapsed') ? 'controlsShow' : 'controlsHide');
+  lastDateText = '';
   setSpeed();
   showInfo(state.selected);
   if (sheet.body) renderSheet();
   if (lesson.on) { renderLesson(); updateViewCenter(); }
+  else { updatePanelBoxes(); requestRender(); }
   Site.lang = l;
   langListeners.forEach(fn => fn(l));
 }
 
-$('play').onclick = () => setPlaying(!state.playing);
-$('reverse').onclick = () => setDir(-state.dir);
-$('speed').oninput = setSpeed;
-$('now').onclick = () => { state.days = (Date.now() - J2000_MS) / 864e5; };
+playEl.onclick = () => setPlaying(!state.playing);
+reverseEl.onclick = () => setDir(-state.dir);
+speedEl.oninput = setSpeed;
+$('now').onclick = () => { state.days = (Date.now() - J2000_MS) / 864e5; requestRender(); };
 $('reset').onclick = resetView;
 $('langBtn').onclick = () => setLang(lang === 'fr' ? 'en' : 'fr');
 $('lessonBtn').onclick = openLesson;
@@ -1973,7 +2144,14 @@ $('lessonClose').onclick = closeLesson;
 $('lessonPrev').onclick = () => goStep(lesson.step - 1);
 $('lessonNext').onclick = () => lesson.step === LESSON.length - 1 ? closeLesson() : goStep(lesson.step + 1);
 window.addEventListener('hashchange', () => location.hash === '#orbit' ? openLesson() : closeLesson());
-$('close').onclick = () => $('info').classList.remove('open');
+$('close').onclick = () => { infoEl.classList.remove('open'); updatePanelBoxes(); requestRender(); };
+toggleControlsEl.onclick = () => {
+  const collapsed = controlsEl.classList.toggle('collapsed');
+  toggleControlsEl.textContent = T(collapsed ? 'controlsShow' : 'controlsHide');
+  toggleControlsEl.setAttribute('aria-expanded', String(!collapsed));
+  fitInfo();
+  updateViewCenter();
+};
 $('sheetBtn').onclick = openSheet;
 $('sheetClose').onclick = closeSheet;
 $('sheetUp').onclick = () => { if (sheet.body && sheet.body.isMoon) showSheet(sheet.body.parentBody); };
@@ -1996,59 +2174,87 @@ $('sheetBack').onclick = closeSheet;
 window.addEventListener('resize', () => { if (sheet.body) drawSizes(); });
 $('zoomTo').onclick = () => {
   const b = state.selected;
-  state.dist = Math.max(0.02, F * b.drawR * sizeK() / (b.isSun ? 90 : b.isMoon ? 14 : 45));
+  state.dist = clampDist(F * b.drawR * sizeK() / (b.isSun ? 90 : b.isMoon ? 14 : 45));
+  requestRender();
 };
-$('optOrbits').onchange = e => state.orbits = e.target.checked;
-$('optLabels').onchange = e => state.labels = e.target.checked;
-$('optMoons').onchange = e => state.moons = e.target.checked;
+$('optOrbits').onchange = e => { state.orbits = e.target.checked; requestRender(); };
+$('optLabels').onchange = e => { state.labels = e.target.checked; requestRender(); };
+$('optMoons').onchange = e => {
+  state.moons = e.target.checked;
+  if (!state.moons && state.selected.isMoon) select(state.selected.parentBody);
+  else requestRender();
+};
 $('optReal').onchange = e => setReal(e.target.checked);
 
 window.addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.target.type !== 'checkbox') return;
-  if (e.code === 'Space') { e.preventDefault(); setPlaying(!state.playing); }
-  else if (e.key === 'r' || e.key === 'R') setDir(-state.dir);
-  else if (e.key === 'Escape') { if (sheet.body) closeSheet(); else if (lesson.on) closeLesson(); else resetView(); }
-  else if (lesson.on && e.target.type !== 'range' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = e.target, tag = el.tagName;
+  if (tag === 'INPUT' && el.type !== 'range' && el.type !== 'checkbox') return;
+  if (e.code === 'Space') {
+    if ((tag === 'BUTTON' || (tag === 'INPUT' && el.type === 'checkbox')) && el.matches && el.matches(':focus-visible')) return;
+    e.preventDefault();
+    setPlaying(!state.playing);
+  } else if (e.key === 'r' || e.key === 'R') {
+    setDir(-state.dir);
+  } else if (e.key === 'Escape') {
+    if (sheet.body) closeSheet(); else if (lesson.on) closeLesson(); else resetView();
+  } else if (lesson.on && !sheet.body && el.type !== 'range' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const n = lesson.step + (e.key === 'ArrowRight' ? 1 : -1);
     if (n >= 0 && n < LESSON.length) goStep(n);
+  } else if (!sheet.body && tag !== 'INPUT') {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); camAnim = null; state.yaw += 0.12; hintEl.style.opacity = 0; requestRender(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); camAnim = null; state.yaw -= 0.12; hintEl.style.opacity = 0; requestRender(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); camAnim = null; state.pitch = Math.min(90 * D2R, state.pitch + 6 * D2R); hintEl.style.opacity = 0; requestRender(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); camAnim = null; state.pitch = Math.max(0, state.pitch - 6 * D2R); hintEl.style.opacity = 0; requestRender(); }
+    else if (e.key === '+' || e.key === '=') { e.preventDefault(); camAnim = null; state.dist = clampDist(state.dist * 0.85); hintEl.style.opacity = 0; requestRender(); }
+    else if (e.key === '-' || e.key === '_') { e.preventDefault(); camAnim = null; state.dist = clampDist(state.dist / 0.85); hintEl.style.opacity = 0; requestRender(); }
   }
 });
 
 // Pointer input: drag to orbit, pinch / wheel to zoom, click to pick.
 const pointers = new Map();
-let moved = 0, pinchStart = 0, pinchDist = 0;
-const clampDist = d => Math.max(0.02, Math.min(600, d));
+let moved = 0, pinchStart = 0, pinchDist = 0, pinching = false;
+
+function startPinch() {
+  const [a, b] = [...pointers.values()];
+  pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
+  pinchDist = state.dist;
+  pinching = true;
+  moved = 99;
+}
 
 canvas.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
   canvas.setPointerCapture(e.pointerId);
   camAnim = null;
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pointers.size === 1) moved = 0;
-  if (pointers.size === 2) {
-    const [a, b] = [...pointers.values()];
-    pinchStart = Math.hypot(a.x - b.x, a.y - b.y); pinchDist = state.dist; moved = 99;
-  }
+  if (pointers.size === 1) { moved = 0; pinching = false; }
+  if (pointers.size === 2) startPinch();
   canvas.classList.add('dragging');
-  $('hint').style.opacity = 0;
+  hintEl.style.opacity = 0;
 });
 canvas.addEventListener('pointermove', e => {
   const p = pointers.get(e.pointerId);
   if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
   p.x = e.clientX; p.y = e.clientY;
-  if (pointers.size === 1) {
+  if (pointers.size === 1 && !pinching) {
     moved += Math.abs(dx) + Math.abs(dy);
     state.yaw -= dx * 0.006;
     state.pitch = Math.max(0, Math.min(90 * D2R, state.pitch + dy * 0.006));
+    requestRender();
   } else if (pointers.size === 2 && pinchStart > 0) {
     const [a, b] = [...pointers.values()];
     state.dist = clampDist(pinchDist * pinchStart / Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)));
+    requestRender();
   }
 });
 function pointerEnd(e) {
   if (!pointers.has(e.pointerId)) return;
   pointers.delete(e.pointerId);
+  if (pointers.size === 2) startPinch();
   if (pointers.size === 0) {
+    pinching = false;
     canvas.classList.remove('dragging');
     if (e.type === 'pointerup' && moved < 6) pick(e.clientX, e.clientY);
   }
@@ -2060,7 +2266,8 @@ canvas.addEventListener('wheel', e => {
   camAnim = null;
   const delta = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
   state.dist = clampDist(state.dist * Math.exp(delta * 0.0012));
-  $('hint').style.opacity = 0;
+  hintEl.style.opacity = 0;
+  requestRender();
 }, { passive: false });
 
 function pick(x, y) {
@@ -2069,6 +2276,12 @@ function pick(x, y) {
     if (!b.onScreen) continue;
     const d = Math.hypot(b.sx - x, b.sy - y), reach = Math.max(b.pr, 12);
     if (d > reach) continue;
+    // Skip bodies occluded at the click point or fully hidden behind a nearer body.
+    const occluded = BODIES.some(o => o !== b && o.onScreen && o.depth < b.depth && (
+      Math.hypot(o.sx - x, o.sy - y) <= o.pr ||
+      Math.hypot(o.sx - b.sx, o.sy - b.sy) + b.pr <= o.pr
+    ));
+    if (occluded) continue;
     // Prefer the smaller target when several overlap (e.g. a moon in front of its planet).
     const score = d / reach + b.pr * 0.001;
     if (score < bestScore) { bestScore = score; best = b; }
@@ -2077,39 +2290,73 @@ function pick(x, y) {
 }
 
 // ───────────────────────── Main loop ─────────────────────────
-let last = performance.now();
+let last = performance.now(), rafId = 0, dirty = false;
+function requestRender() {
+  dirty = true;
+  if (!rafId) {
+    last = performance.now();
+    rafId = requestAnimationFrame(frame);
+  }
+}
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  rafId = 0;
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
   last = now;
   if (state.playing) state.days += state.dir * state.speed * dt;
   updateBodies();
   stepCamera(now);
   const glide = Math.min(1, dt * 6);
-  CX += (goalX - CX) * glide; CY += (goalY - CY) * glide;
-  lessonSize += ((lesson.on ? lesson.size : 1) - lessonSize) * glide;
+  let cxGliding = false;
+  if (Math.hypot(goalX - CX, goalY - CY) > 0.25) {
+    CX += (goalX - CX) * glide; CY += (goalY - CY) * glide;
+    cxGliding = true;
+  } else {
+    CX = goalX; CY = goalY;
+  }
+  const sizeGoal = lesson.on ? lesson.size : 1;
+  let sizeGliding = false;
+  if (Math.abs(sizeGoal - lessonSize) > 1e-4) {
+    lessonSize += (sizeGoal - lessonSize) * glide;
+    sizeGliding = true;
+  } else {
+    lessonSize = sizeGoal;
+  }
 
-  const b = state.selected, o = state.offset, decay = Math.pow(0.002, dt);
-  o[0] *= decay; o[1] *= decay; o[2] *= decay;
+  const b = state.selected, o = state.offset;
+  let gliding = false;
+  if (o[0] || o[1] || o[2]) {
+    const decay = Math.pow(0.002, dt);
+    o[0] *= decay; o[1] *= decay; o[2] *= decay;
+    if (Math.hypot(o[0], o[1], o[2]) < 1e-5) o[0] = o[1] = o[2] = 0;
+    else gliding = true;
+  }
   state.target[0] = b.pos[0] + o[0]; state.target[1] = b.pos[1] + o[1]; state.target[2] = b.pos[2] + o[2];
 
   render();
-  $('date').textContent = formatDate(state.days);
+  dirty = false;
+  const dateText = formatDate(state.days);
+  if (dateText !== lastDateText) { dateEl.textContent = dateText; lastDateText = dateText; }
   updateLiveFacts();
-  if (sheet.body) drawOrbitsPanel(now);
+  const sheetAnim = Boolean(sheet.body && !$('sheetOrbits').hidden);
+  if (sheetAnim) drawOrbitsPanel(now);
   const live = lesson.on && LESSON[lesson.step].live;
   if (live) {
     const t = live();
     if (t !== lastLive) $('lessonLive').textContent = lastLive = t;
   }
-  requestAnimationFrame(frame);
+  if (state.playing || gliding || camAnim || cxGliding || sizeGliding || sheetAnim || dirty) {
+    rafId = requestAnimationFrame(frame);
+  }
 }
 
+resize();
 setLang(lang);
 updateBodies();
 select(SUN);
-$('info').classList.remove('open');
+infoEl.classList.remove('open');
+updatePanelBoxes();
 if (location.hash === '#orbit') openLesson();
-requestAnimationFrame(frame);
+requestRender();
 </script>
 </body>
 </html>
