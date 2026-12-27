@@ -6,14 +6,18 @@ An interactive solar system simulation in a single, dependency-free HTML file.
 
 **[Live demo](https://fbastin.github.io/SolarSystem/)** — or open `index.html` in a browser.
 
-- The eight planets and the five dwarf planets recognised by the IAU (Ceres, Pluto, Haumea, Makemake and Eris) follow their real Keplerian orbits, positioned for the actual date
+- The eight planets and the five dwarf planets recognised by the IAU (Ceres, Pluto, Haumea, Makemake and Eris) follow their real Keplerian orbits, positioned for the actual date, with the asteroid belt, the Kuiper belt, J2000 moon ephemerides, and 3D tilted rings on Saturn and Uranus
 - Their buttons are coloured by family: terrestrial, giant, dwarf
-- Click a body, then *Detailed sheet*: what a school unit on the solar system covers for it (composition, atmosphere, equatorial diameter, rotation, revolution, mean temperature, distance from the Sun, known moons), with NASA's figures, a few things worth knowing, its size next to its moons and Earth, and its moons going round it, distances to scale. From a planet's sheet, its important moons have their own (the Moon, Phobos and Deimos, Jupiter's four big moons, Enceladus and Titan, Titania, Triton, Charon, Dysnomia): a button under the animation, or a click on the moon itself
-- Drag to rotate, scroll or pinch to zoom, click a body to follow it
-- Time controls: play/pause (Space), reverse (R), speed from hours to years per second
-- Toggles for orbits, labels, moons, and real vs. compressed distances
-- A seven-step lesson on what an orbit is and the plane of an orbit: revolution and rotation, ellipses, the ecliptic, inclination and nodes, how Earth's axial tilt differs from the tilt of an orbit, and the solstices and equinoxes. Open it with the Lesson button, or with `#orbit` at the end of the address
+- Click a body to see live distance from the Sun, distance from Earth and light travel time, and orbital speed; then *Detailed sheet* for what a school unit on the solar system covers (composition, atmosphere, equatorial diameter, rotation, revolution, mean temperature, distance from the Sun, known moons), with NASA's figures, a few things worth knowing, its size next to its moons and Earth, and its moons going round it, distances to scale. From a planet's sheet, its important moons have their own (the Moon, Phobos and Deimos, Jupiter's four big moons, Enceladus and Titan, Titania, Triton, Charon, Dysnomia): a button under the animation, or a click on the moon itself
+- Drag or use arrow keys to rotate, scroll / pinch / `+` / `-` to zoom, click a body to follow it
+- Time controls: play/pause (`Space`), reverse (`R`), speed from hours to years per second, *Today*, or click the date in the header to jump to any date
+- Toggles for orbits, labels, moons, and real vs. compressed distances (and a collapsible controls panel on small screens)
+- Three step-by-step interactive lessons, opened with the *Lessons* button or directly by URL hash:
+  - **Orbits (`#orbit`)**: revolution and rotation, ellipses, the plane of an orbit, the ecliptic, inclination and nodes, Earth's axial tilt, and solstices and equinoxes
+  - **Distances (`#scale`)**: the astronomical unit, inner rocky planets vs. outer giants at real distances, the asteroid and Kuiper belts, and distances in light-time
+  - **Speed (`#kepler`)**: orbital speed vs. distance, perihelion/aphelion acceleration on eccentric orbits, why outer years are so long, and Earth–Mars close approaches
 - In English and in French: `?lang=en` or `?lang=fr` in the URL, otherwise the FR/EN button's last choice, otherwise the browser's language
+- Direct URL parameters for sharing or linking from lessons: `?body=Saturn`, `?date=1969-07-20`, `?real=1`, `?zoom=1`, `?sheet=1`, `?orbits=0`, `?labels=0`, `?moons=0` (combinable with `?lang=` and `#orbit` / `#scale` / `#kepler`)
 
 Body sizes and moon orbit radii are exaggerated for visibility.
 
