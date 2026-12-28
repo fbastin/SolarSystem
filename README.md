@@ -11,13 +11,14 @@ An interactive solar system simulation in a single, dependency-free HTML file.
 - Click a body to see live distance from the Sun, distance from Earth and light travel time, and orbital speed; then *Detailed sheet* for what a school unit on the solar system covers (composition, atmosphere, equatorial diameter, rotation, revolution, mean temperature, distance from the Sun, known moons), with NASA's figures, a few things worth knowing, its size next to its moons and Earth, and its moons going round it, distances to scale. From a planet's sheet, its important moons have their own (the Moon, Phobos and Deimos, Jupiter's four big moons, Enceladus and Titan, Titania, Triton, Charon, Dysnomia): a button under the animation, or a click on the moon itself
 - Drag or use arrow keys to rotate, scroll / pinch / `+` / `-` to zoom, click a body to follow it
 - Time controls: play/pause (`Space`), reverse (`R`), speed from hours to years per second, *Today*, or click the date in the header to jump to any date
-- Toggles for orbits, labels, moons, and real vs. compressed distances (and a collapsible controls panel on small screens)
+- Toggles for orbits, labels, moons, **Comet Halley** (`e = 0.967`, 75-year retrograde orbit with an anti-solar tail near perihelion), and real vs. compressed distances (and a collapsible controls panel on small screens)
 - Three step-by-step interactive lessons, opened with the *Lessons* button or directly by URL hash:
   - **Orbits (`#orbit`)**: revolution and rotation, ellipses, the plane of an orbit, the ecliptic, inclination and nodes, Earth's axial tilt, and solstices and equinoxes
   - **Distances (`#scale`)**: the astronomical unit, inner rocky planets vs. outer giants at real distances, the asteroid and Kuiper belts, and distances in light-time
-  - **Speed (`#kepler`)**: orbital speed vs. distance, perihelion/aphelion acceleration on eccentric orbits, why outer years are so long, and Earth–Mars close approaches
+  - **Speed (`#kepler`)**: orbital speed vs. distance, perihelion/aphelion acceleration on eccentric orbits (including Comet Halley), why outer years are so long, and Earth–Mars close approaches
 - In English and in French: `?lang=en` or `?lang=fr` in the URL, otherwise the FR/EN button's last choice, otherwise the browser's language
-- Direct URL parameters for sharing or linking from lessons: `?body=Saturn`, `?date=1969-07-20`, `?real=1`, `?zoom=1`, `?sheet=1`, `?orbits=0`, `?labels=0`, `?moons=0` (combinable with `?lang=` and `#orbit` / `#scale` / `#kepler`)
+- Direct URL parameters for sharing or linking from lessons: `?body=Saturn`, `?date=1969-07-20`, `?real=1`, `?comet=1`, `?zoom=1`, `?sheet=1`, `?orbits=0`, `?labels=0`, `?moons=0` (combinable with `?lang=` and `#orbit` / `#scale` / `#kepler`)
+- Installable offline (PWA via `manifest.webmanifest` and `sw.js`) when served standalone over HTTPS, while `index.html` remains completely self-contained when opened directly or embedded elsewhere
 
 Body sizes and moon orbit radii are exaggerated for visibility.
 

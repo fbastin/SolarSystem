@@ -10,6 +10,8 @@
 <meta property="og:description" content="The Sun, the planets, the dwarf planets and their moons on their real orbits: an interactive simulation of the solar system.">
 <meta property="og:image" content="https://fbastin.github.io/SolarSystem/screenshot.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060c">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304060c'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='14' fill='none' stroke='%234f8fdc' stroke-opacity='.55' stroke-width='2' transform='rotate(-22 32 32)'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ffc857'/%3E%3Ccircle cx='51' cy='24' r='4' fill='%234f8fdc'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -125,10 +127,13 @@
   button.fam-rocky { background: rgba(214, 138, 74, 0.2); border-color: rgba(214, 138, 74, 0.45); }
   button.fam-giant { background: rgba(84, 140, 232, 0.2); border-color: rgba(84, 140, 232, 0.45); }
   button.fam-dwarf { background: rgba(88, 196, 112, 0.2); border-color: rgba(88, 196, 112, 0.5); }
+  button.fam-comet { background: rgba(136, 224, 255, 0.16); border-color: rgba(136, 224, 255, 0.45); }
   button.fam-rocky:hover { background: rgba(214, 138, 74, 0.34); }
   button.fam-giant:hover { background: rgba(84, 140, 232, 0.34); }
   button.fam-dwarf:hover { background: rgba(88, 196, 112, 0.34); }
-  button.fam-rocky.active, button.fam-giant.active, button.fam-dwarf.active { border-color: var(--accent); }
+  button.fam-comet:hover { background: rgba(136, 224, 255, 0.3); }
+  button.fam-rocky.active, button.fam-giant.active, button.fam-dwarf.active, button.fam-comet.active { border-color: var(--accent); }
+  button[hidden] { display: none; }
   #families { justify-content: center; gap: 4px 12px; color: var(--muted); font-size: 12px; margin-top: -2px; }
   #families span { display: inline-flex; align-items: center; gap: 5px; }
   #families i { width: 18px; height: 10px; border-radius: 3px; border: 1px solid; }
@@ -269,6 +274,7 @@
       <label class="toggle"><input type="checkbox" id="optOrbits" checked><span data-i18n="orbits">Orbits</span></label>
       <label class="toggle"><input type="checkbox" id="optLabels" checked><span data-i18n="labels">Labels</span></label>
       <label class="toggle"><input type="checkbox" id="optMoons" checked><span data-i18n="moons">Moons</span></label>
+      <label class="toggle" data-i18n-title="cometTitle" title="Show Comet Halley (e = 0.967, 75-year retrograde orbit)"><input type="checkbox" id="optComet"><span data-i18n="comet">Halley</span></label>
       <label class="toggle" data-i18n-title="realTitle" title="Off: distances are compressed so every planet fits on screen"><input type="checkbox" id="optReal"><span data-i18n="real">Real distances</span></label>
       <span class="spacer"></span>
       <button id="lessonBtn" type="button" data-i18n="lessonBtn" data-i18n-title="lessonBtnTitle" title="A step-by-step lesson: what an orbit is, and the plane of an orbit">Lesson: orbits</button>
@@ -303,7 +309,7 @@ const STR = {
     close: 'Close', zoomTo: 'Zoom to',
     playTitle: 'Play / pause (Space)', reverse: '⇄ Reverse', reverseTitle: 'Reverse time (R)',
     speedTitle: 'Simulation speed', now: 'Today', nowTitle: 'Jump to today',
-    orbits: 'Orbits', labels: 'Labels', moons: 'Moons', real: 'Real distances',
+    orbits: 'Orbits', labels: 'Labels', moons: 'Moons', comet: 'Halley', cometTitle: 'Show Comet Halley (e = 0.967, 75-year retrograde orbit)', real: 'Real distances',
     realTitle: 'Off: distances are compressed so every planet fits on screen',
     reset: 'Reset view', resetTitle: 'Reset camera (Esc)',
     langBtn: 'FR', langLabel: 'Passer en français',
@@ -317,7 +323,8 @@ const STR = {
     orbitsNote1: 'Seen from above, with distances and the size of {p} to scale; the moon is drawn bigger than it is, and time is sped up.',
     retroNote: ' {m} goes round the other way.',
     family: 'Family', famRockyLong: 'Terrestrial planet', famGiantGas: 'Giant planet (gas giant)', famGiantIce: 'Giant planet (ice giant)',
-    famDwarfLong: 'Dwarf planet', famStar: 'Star', famMoon: 'Natural moon',
+    famDwarfLong: 'Dwarf planet', famStar: 'Star', famMoon: 'Natural moon', famComet: 'Periodic comet',
+    nucleus: 'Nucleus', rangeDist: 'Perihelion to aphelion', nextPeri: 'Next perihelion', nextPeriHalley: 'July 2061',
     composition: 'Composition', atmosphere: 'Atmosphere', eqDiam: 'Equatorial diameter', rotation: 'Rotation period (day)',
     revolution: 'One trip around the Sun (year)', meanTemp: 'Mean surface temperature', meanDist: 'Mean distance from the Sun',
     moonsKnown: 'Known natural moons', ofWhich: 'including', galaxyTrip: 'Trip around the Milky Way', mass: 'Mass',
@@ -356,7 +363,7 @@ const STR = {
     close: 'Fermer', zoomTo: 'Voir de près',
     playTitle: 'Lecture / pause (Espace)', reverse: '⇄ Inverser', reverseTitle: 'Remonter le temps (R)',
     speedTitle: 'Vitesse de la simulation', now: 'Aujourd’hui', nowTitle: 'Revenir à aujourd’hui',
-    orbits: 'Orbites', labels: 'Noms', moons: 'Lunes', real: 'Vraies distances',
+    orbits: 'Orbites', labels: 'Noms', moons: 'Lunes', comet: 'Halley', cometTitle: `Afficher la comète de Halley (e${NB}=${NB}0,967, orbite rétrograde de 75${NB}ans)`, real: 'Vraies distances',
     realTitle: `Décoché${NB}: les distances sont réduites pour que toutes les planètes tiennent à l’écran`,
     reset: 'Vue de départ', resetTitle: 'Revenir à la vue de départ (Échap)',
     langBtn: 'EN', langLabel: 'Switch to English',
@@ -370,7 +377,8 @@ const STR = {
     orbitsNote1: `Vus de dessus, avec la distance et la taille {de} à l’échelle${NB}; le satellite est dessiné plus gros qu’il n’est, et le temps est accéléré.`,
     retroNote: ' {m} tourne dans l’autre sens.',
     family: 'Famille', famRockyLong: 'Planète tellurique', famGiantGas: 'Planète jovienne (géante gazeuse)', famGiantIce: 'Planète jovienne (géante de glace)',
-    famDwarfLong: 'Planète naine', famStar: 'Étoile', famMoon: 'Satellite naturel',
+    famDwarfLong: 'Planète naine', famStar: 'Étoile', famMoon: 'Satellite naturel', famComet: 'Comète périodique',
+    nucleus: 'Noyau', rangeDist: 'Du périhélie à l’aphélie', nextPeri: 'Prochain périhélie', nextPeriHalley: 'juillet 2061',
     composition: 'Composition', atmosphere: 'Atmosphère', eqDiam: 'Diamètre équatorial', rotation: 'Période de rotation (jour)',
     revolution: 'Durée d’une révolution autour du Soleil (année)', meanTemp: 'Température moyenne à la surface', meanDist: 'Distance moyenne au Soleil',
     moonsKnown: 'Satellites naturels connus', ofWhich: 'dont', galaxyTrip: 'Révolution autour de la Voie lactée', mass: 'Masse',
@@ -505,26 +513,38 @@ const SUN = { id: 'Sun', name: { en: 'Sun', fr: 'Soleil' }, color: '#ffc94a', ra
   text: { en: 'The Sun holds 99.86% of the solar system\'s mass. Its light takes about 8 minutes to reach Earth.',
           fr: `Le Soleil contient 99,86${NB}% de la masse du système solaire. Sa lumière met environ 8${NB}minutes pour arriver jusqu’à la Terre.` } };
 
+// 1P/Halley (JPL J2000 elements, 1986 → 2061): retrograde (i = 162.3°), very eccentric (e = 0.967).
+const HALLEY = {
+  id: 'Halley', name: { en: 'Halley', fr: 'Halley' }, color: '#88e0ff', radiusKm: 5.5,
+  a: 17.834144, e: 0.967143, i: 162.2627, L: 236.025, w: 169.7526, O: 58.4201, period: 27563,
+  isComet: true, family: 'comet',
+  kind: { en: 'Periodic comet (1P/Halley)', fr: 'Comète périodique (1P/Halley)' },
+  text: { en: 'The most famous periodic comet, returning every 75–76 years on a highly elongated retrograde orbit (0.59 to 35.1 AU).',
+          fr: `La plus célèbre des comètes périodiques, qui revient tous les 75 à 76${NB}ans sur une orbite rétrograde très allongée (de 0,59 à 35,1${NB}UA).` },
+};
+
 const D2R = Math.PI / 180, TAU = Math.PI * 2;
 const AU_KM = 149597870.7;
 const J2000_MS = Date.UTC(2000, 0, 1, 12);
 
-// Precompute the orbital-plane → ecliptic rotation for each planet.
-for (const p of PLANETS) {
+// Precompute the orbital-plane → ecliptic rotation for each planet and Comet Halley.
+for (const p of [...PLANETS, HALLEY]) {
   const O = p.O * D2R, w = (p.w - p.O) * D2R, i = p.i * D2R;
   const cO = Math.cos(O), sO = Math.sin(O), cw = Math.cos(w), sw = Math.sin(w), ci = Math.cos(i), si = Math.sin(i);
   p.rot = [cO * cw - sO * sw * ci, -cO * sw - sO * cw * ci,
            sO * cw + cO * sw * ci, -sO * sw + cO * cw * ci,
            sw * si, cw * si];
   p.b = p.a * Math.sqrt(1 - p.e * p.e);
-  p.drawR = 0.02 + 0.045 * Math.pow(p.radiusKm / 6371, 0.45);
-  p.minPx = 2.5;
+  p.drawR = p.isComet ? 0.028 : 0.02 + 0.045 * Math.pow(p.radiusKm / 6371, 0.45);
+  p.minPx = p.isComet ? 2.5 : 2.5;
   p.pos = [0, 0, 0];
   p.auPos = [0, 0, 0];
   p.r = p.a;
-  p.kind = KINDS[p.type];
-  // Its family, for the colour of its buttons: terrestrial, giant (gas or ice), dwarf.
-  p.family = p.type === 'rocky' ? 'rocky' : p.type === 'dwarf' ? 'dwarf' : 'giant';
+  if (!p.isComet) {
+    p.kind = KINDS[p.type];
+    // Its family, for the colour of its buttons: terrestrial, giant (gas or ice), dwarf.
+    p.family = p.type === 'rocky' ? 'rocky' : p.type === 'dwarf' ? 'dwarf' : 'giant';
+  }
 }
 SUN.drawR = 0.28; SUN.minPx = 4; SUN.pos = [0, 0, 0];
 for (const m of MOONS) {
@@ -543,7 +563,7 @@ for (const m of MOONS) {
     m.v = [ny * uz - nz * uy, nz * ux - nx * uz, nx * uy - ny * ux];
   }
 }
-const BODIES = [SUN, ...PLANETS, ...MOONS];
+const BODIES = [SUN, ...PLANETS, HALLEY, ...MOONS];
 
 // ───────────────────────── Detailed sheets ─────────────────────────
 // What a school unit on the solar system covers for each body — composition, atmosphere,
@@ -747,6 +767,19 @@ const SHEETS = {
   Dysnomia: { discovered: { en: 'Michael Brown’s team, 2005', fr: 'L’équipe de Michael Brown, 2005' }, locked: false, notes: [
     { en: 'Named after the daughter of Eris, goddess of lawlessness.', fr: 'Elle porte le nom de la fille d’Éris, déesse de l’anarchie.' },
     { en: 'Its orbit gave the mass of Eris: more than Pluto’s.', fr: 'Son orbite a permis de mesurer la masse d’Éris : plus grande que celle de Pluton.' }] },
+  Halley: {
+    diam: 11,
+    diamText: { en: 'about 15 × 8 km (peanut-shaped nucleus)', fr: `environ 15 × 8${NB}km (noyau en forme d’arachide)` },
+    comp: { en: 'Rock, dust and ices (water, carbon monoxide, carbon dioxide)', fr: 'Roches, poussières et glaces (eau, monoxyde et dioxyde de carbone)' },
+    notes: [
+      { en: 'In 1705, Edmond Halley realised that comets seen in 1531, 1607 and 1682 were the same body returning every ~75–76 years.',
+        fr: `En 1705, Edmond Halley a compris que les comètes vues en 1531, 1607 et 1682 étaient un seul et même astre revenant tous les 75 à 76${NB}ans.` },
+      { en: 'Near the Sun, its ices turn directly into gas and dust, forming a glowing coma and a tail pushed away from the Sun by sunlight and the solar wind.',
+        fr: 'Près du Soleil, ses glaces se subliment en gaz et poussières, formant une chevelure lumineuse et une queue toujours repoussée à l’opposé du Soleil.' },
+      { en: 'Europe’s Giotto probe flew within 600 km of its dark nucleus in 1986. Halley will return to perihelion in July 2061.',
+        fr: `La sonde européenne Giotto a survolé son noyau sombre à 600${NB}km en 1986. Halley reviendra au périhélie en juillet 2061.` },
+    ],
+  },
 };
 
 // The main moons of each body: mean radius r [km], mean distance a [km], period P [days],
@@ -788,9 +821,18 @@ function posFromE(p, E, out) {
   out[2] = r[4] * xp + r[5] * yp;
   return out;
 }
+// Solves Kepler's equation E - e*sin(E) = M reliably even for very eccentric comets (e < 0.99).
 function solveKepler(M, e) {
-  let E = M + e * Math.sin(M);
-  for (let k = 0; k < 8; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  M = ((M + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  if (Math.abs(M) < 1e-12) return 0;
+  let E = e > 0.8 ? Math.sign(M) * Math.min(Math.PI, Math.cbrt(6 * Math.abs(M)) + 0.15) : M + e * Math.sin(M);
+  for (let k = 0; k < 16; k++) {
+    const s = Math.sin(E), c = Math.cos(E);
+    const f = E - e * s - M, fp = 1 - e * c, fpp = e * s;
+    const dE = f / (fp - 0.5 * f * fpp / fp);
+    E -= dE;
+    if (Math.abs(dE) < 1e-12) break;
+  }
   return E;
 }
 
@@ -833,7 +875,7 @@ const speedEl = $('speed'), speedLabelEl = $('speedLabel'), hintEl = $('hint'), 
 const state = {
   days: (Date.now() - J2000_MS) / 864e5,
   playing: true, dir: 1, speed: 10,
-  orbits: true, labels: true, moons: true, real: false,
+  orbits: true, labels: true, moons: true, comet: false, real: false,
   yaw: 0.6, pitch: 38 * D2R, dist: 15,
   selected: SUN, offset: [0, 0, 0], target: [0, 0, 0],
 };
@@ -872,23 +914,25 @@ function minDist() {
 }
 const clampDist = d => Math.max(minDist(), Math.min(600, d));
 
-let orbitPaths = [];
+let orbitPaths = [], halleyOrbitPath = null;
 function buildOrbitPaths() {
   const N = 768;
-  orbitPaths = PLANETS.map(p => {
+  const buildOne = p => {
     const pts = new Float32Array((N + 1) * 3), tmp = [0, 0, 0];
     for (let k = 0; k <= N; k++) {
       mapPos(posFromE(p, k / N * TAU, tmp), p.a);
       pts[k * 3] = tmp[0]; pts[k * 3 + 1] = tmp[1]; pts[k * 3 + 2] = tmp[2];
     }
     return pts;
-  });
+  };
+  orbitPaths = PLANETS.map(buildOne);
+  halleyOrbitPath = buildOne(HALLEY);
 }
 buildOrbitPaths();
 
 function updateBodies() {
   const d = state.days, k = sizeK();
-  for (const p of PLANETS) {
+  for (const p of [...PLANETS, HALLEY]) {
     let M = ((p.L - p.w + 360 / p.period * d) * D2R) % TAU;
     const E = solveKepler(M, p.e);
     posFromE(p, E, p.pos);
@@ -1049,6 +1093,8 @@ function traceOrbit(pts, keep) {
   }
 }
 
+const cometVisible = () => lesson.on ? Boolean(lesson.focus && lesson.focus.includes('Halley')) : state.comet;
+
 function drawOrbits() {
   const focus = lesson.on && lesson.focus;
   PLANETS.forEach((p, idx) => {
@@ -1067,6 +1113,16 @@ function drawOrbits() {
       traceOrbit(pts); ctx.stroke();
     }
   });
+  if (cometVisible() && halleyOrbitPath) {
+    const lit = (focus && focus.includes('Halley')) || state.selected === HALLEY;
+    ctx.strokeStyle = HALLEY.color;
+    ctx.lineWidth = lit ? 1.8 : 1;
+    ctx.globalAlpha = lit ? 0.85 : 0.35;
+    ctx.setLineDash([6, 4]);
+    traceOrbit(halleyOrbitPath);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
   ctx.globalAlpha = 1;
   ctx.lineWidth = 1;
 }
@@ -1297,9 +1353,50 @@ function ringHalf(b, x, y, r, front) {
   ctx.restore();
 }
 
+function drawComet(b) {
+  const { sx: x, sy: y, pr: r } = b;
+  const activity = Math.max(0, Math.min(1, (7 - b.r) / 5.8));
+  if (activity > 0.02) {
+    // Anti-solar tail: project a point slightly farther from the Sun along +b.pos.
+    const pl = Math.hypot(b.pos[0], b.pos[1], b.pos[2]) || 1;
+    const tail3D = (0.18 + 0.65 * activity * activity) * (state.real ? 1 : 0.45);
+    const q = project(b.pos[0] + b.pos[0] / pl * tail3D, b.pos[1] + b.pos[1] / pl * tail3D, b.pos[2] + b.pos[2] / pl * tail3D);
+    if (q) {
+      let tx = q.x - x, ty = q.y - y;
+      const len = Math.hypot(tx, ty);
+      if (len > 2) {
+        const clamped = Math.min(len, Math.max(r * 16, 110));
+        tx = x + tx / len * clamped;
+        ty = y + ty / len * clamped;
+        const c = clipSegment(x, y, tx, ty);
+        if (c) {
+          const g = ctx.createLinearGradient(x, y, tx, ty);
+          g.addColorStop(0, `rgba(160,235,255,${(0.65 * activity).toFixed(3)})`);
+          g.addColorStop(0.45, `rgba(110,200,255,${(0.24 * activity).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(110,200,255,0)');
+          ctx.save();
+          ctx.strokeStyle = g;
+          ctx.lineCap = 'round';
+          ctx.lineWidth = Math.max(2, r * (1.2 + 1.4 * activity));
+          ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(c[2], c[3]); ctx.stroke();
+          ctx.restore();
+        }
+      }
+    }
+  }
+  const comaR = r * (1.8 + 1.4 * activity);
+  const g = ctx.createRadialGradient(x, y, r * 0.2, x, y, comaR);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.4, `rgba(136,224,255,${(0.55 + 0.3 * activity).toFixed(3)})`);
+  g.addColorStop(1, 'rgba(136,224,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(x, y, comaR, 0, TAU); ctx.fill();
+}
+
 function drawBody(b) {
   const { sx: x, sy: y, pr: r } = b;
   if (b.isSun) return drawSun(b);
+  if (b.isComet) return drawComet(b);
   if (b.rings && r > 2) ringHalf(b, x, y, r, false);
 
   ctx.fillStyle = b.color;
@@ -1356,6 +1453,7 @@ function render() {
   for (const b of BODIES) {
     b.inFront = false;
     b.onScreen = false;
+    if (b.isComet && !cometVisible()) continue;
     if (absent(b)) continue;
     if (b.isMoon) {
       if (!state.moons) continue;
@@ -1525,10 +1623,16 @@ function showInfo(b) {
 function buildFacts(b) {
   // The equatorial diameter, as on the detailed sheet; the mean one for the moons.
   const diam = SHEETS[b.id] && SHEETS[b.id].diam ? SHEETS[b.id].diam : b.radiusKm * 2;
-  const rows = [[T('diameter'), fmt(diam) + NB + 'km']];
+  const rows = [[b.isComet ? T('nucleus') : T('diameter'), b.isComet ? `~15 × 8${NB}km` : fmt(diam) + NB + 'km']];
   if (b.isSun) rows.push([T('surface'), T('surfaceVal')], [T('core'), T('coreVal')], [T('age'), T('ageVal')]);
   else if (b.isMoon) rows.push([T('parent'), tr(b.parentBody.name)], [T('period'), num(b.period, 2) + NB + unit(b.period, 'day')]);
-  else {
+  else if (b.isComet) {
+    const years = b.period / 365.25;
+    rows.push([T('period'), num(years, 1) + NB + unit(years, 'year') + T('retro')],
+              [T('incl'), num(b.i, 1) + '°'],
+              [T('nextPeri'), T('nextPeriHalley')],
+              [T('distSun'), ''], [T('distEarth'), ''], [T('orbSpeed'), '']);
+  } else {
     const years = b.period / 365.25;
     rows.push([T('period'), b.period < 1000 ? num(b.period, 1) + NB + unit(b.period, 'day') : num(years, 1) + NB + unit(years, 'year')],
               [T('incl'), num(b.i, 1) + '°'],
@@ -1570,17 +1674,28 @@ function updateLiveFacts() {
   }
 }
 
-for (const b of [SUN, ...PLANETS]) {
+let halleyBtn = null;
+for (const b of [SUN, ...PLANETS, HALLEY]) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.dataset.id = b.id;
   btn.setAttribute('aria-pressed', 'false');
   if (b.family) btn.classList.add('fam-' + b.family);
+  if (b.isComet) { btn.hidden = true; halleyBtn = btn; }
   const dot = document.createElement('span'), label = document.createElement('span');
   dot.className = 'dot'; dot.style.background = b.color;
   btn.append(dot, label);
   btn.onclick = () => select(b);
   bodiesEl.append(btn);
+}
+
+function setComet(on) {
+  state.comet = on;
+  $('optComet').checked = on;
+  if (halleyBtn) halleyBtn.hidden = !on;
+  if (!on && state.selected === HALLEY) select(SUN);
+  fitInfo();
+  requestRender();
 }
 
 function setPlaying(p) {
@@ -1662,6 +1777,7 @@ const fmtKm = km => fmt(km) + NB + 'km';
 function familyText(b) {
   if (b.isSun) return T('famStar');
   if (b.isMoon) return T('famMoon');
+  if (b.isComet) return T('famComet');
   if (b.type === 'rocky') return T('famRockyLong');
   if (b.type === 'gas') return T('famGiantGas');
   if (b.type === 'ice') return T('famGiantIce');
@@ -1718,6 +1834,16 @@ function sheetRows(b) {
     if (S.discovered) add('discovered', tr(S.discovered));
     return rows;
   }
+  if (b.isComet) {
+    const q = b.a * (1 - b.e), Q = b.a * (1 + b.e);
+    add('composition', trS(S.comp));
+    add('nucleus', trS(S.diamText));
+    add('revolution', fmtRev(b.period) + T('retro'));
+    add('rangeDist', `${num(q, 2)}${NB}${T('au')} → ${num(Q, 1)}${NB}${T('au')}`);
+    add('incl', num(b.i, 1) + '°');
+    add('nextPeri', T('nextPeriHalley'));
+    return rows;
+  }
   if (S.comp) add('composition', trS(S.comp));
   if (S.atmo) add('atmosphere', trS(S.atmo));
   const diam = S.diamText ? trS(S.diamText) : fmtKm(S.diam);
@@ -1753,12 +1879,12 @@ function renderSheet() {
   $('sheetSources').textContent = T('sheetSources');
   // The system shown under "orbits": the body's own, or its planet's for a moon.
   const host = b.isMoon ? b.parentBody : b;
-  const hasMoons = !b.isSun && satsOf(host.id).length > 0;
+  const hasMoons = !b.isSun && !b.isComet && satsOf(host.id).length > 0;
   // One known moon: in the singular (Earth, Eris, Makemake).
   const one = Number(host.moons) === 1;
   $('orbitsTitle').textContent = !hasMoons ? T('orbitsNone')
     : b.isMoon ? phrase(T(one ? 'orbitsSystem1' : 'orbitsSystem'), host) : T(one ? 'orbitsMoons1' : 'orbitsMoons');
-  $('orbitsTitle').hidden = b.isSun;
+  $('orbitsTitle').hidden = b.isSun || b.isComet;
   $('sheetOrbits').hidden = !hasMoons;
   let note = '';
   if (hasMoons) {
@@ -1767,9 +1893,9 @@ function renderSheet() {
     if (retro) note += T('retroNote').replace('{m}', satName(retro));
     const est = satsOf(host.id).filter(m => m.est).map(satName);
     if (est.length) note += T(est.length > 1 ? 'estNote' : 'estNote1').replace('{m}', est.join(lang === 'fr' ? ' et ' : ' and '));
-  } else if (!b.isSun) note = T('noMoon');
+  } else if (!b.isSun && !b.isComet) note = T('noMoon');
   $('orbitsNote').textContent = note;
-  $('orbitsNote').hidden = b.isSun;
+  $('orbitsNote').hidden = b.isSun || b.isComet;
   // A moon: back to its planet's sheet. A planet: its important moons' sheets.
   const up = $('sheetUp');
   up.hidden = !b.isMoon;
@@ -1864,6 +1990,10 @@ function sizeList(b) {
     if (m.r * 2 > 4000) { const Me = P('Mercury'); list.push(item(tr(Me.name), 4879, Me.color)); }
     list.push(earth);
     return list;
+  }
+  if (b.isComet) {
+    const phobos = SATS.Mars.moons[0], deimos = SATS.Mars.moons[1];
+    return [item(tr(b.name), SHEETS.Halley.diam, b.color), item(satName(deimos), deimos.r * 2, deimos.color), item(satName(phobos), phobos.r * 2, phobos.color)];
   }
   const S = SHEETS[b.id];
   const list = [item(tr(b.name), S.diam, b.color, { bands: b.bands, ring: b.rings, squash: b.id === 'Haumea' ? 1704 / 2322 : 0 })];
@@ -2092,11 +2222,16 @@ function scaleLine() {
 }
 
 // Step 2 (kepler): pick an eccentric orbit to watch its speed change between perihelion and aphelion.
-const ECCENTRIC = ['Mercury', 'Mars', 'Pluto', 'Eris'].map(planet);
+const orbiter = id => id === 'Halley' ? HALLEY : planet(id);
+const ECCENTRIC = ['Mercury', 'Mars', 'Pluto', 'Eris', 'Halley'].map(orbiter);
 function pickEcc(id) {
-  const p = planet(id);
+  const p = orbiter(id);
   lesson.eccPick = id;
-  const spd = id === 'Mercury' ? 1.15 : id === 'Mars' ? 1.85 : 3.3;
+  if (id === 'Halley' && p.r > 8) {
+    state.days = (Date.UTC(2060, 1, 1, 12) - J2000_MS) / 864e5;
+    updateBodies();
+  }
+  const spd = id === 'Mercury' ? 1.15 : id === 'Mars' ? 1.85 : id === 'Halley' ? 2.2 : 3.3;
   speedEl.value = spd; setSpeed();
   const size = Math.max(0.28, Math.min(1, reach(p) / 5));
   Object.assign(lesson, { size, focus: [id] });
@@ -2105,7 +2240,7 @@ function pickEcc(id) {
   showEccPick();
 }
 function showEccPick() {
-  const p = planet(lesson.eccPick);
+  const p = orbiter(lesson.eccPick);
   for (const b of $('lessonPick').children) {
     const on = b.dataset.id === p.id;
     b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
@@ -2113,7 +2248,7 @@ function showEccPick() {
   $('lessonLive').textContent = eccLine();
 }
 function eccLine() {
-  const p = planet(lesson.eccPick);
+  const p = orbiter(lesson.eccPick);
   return T('eccLive').replace('{p}', tr(p.name))
     .replace('{au}', num(p.r, p.r < 10 ? 2 : 1))
     .replace('{v}', num(speedKmS(p), 1));
@@ -2613,6 +2748,7 @@ $('optMoons').onchange = e => {
   if (!state.moons && state.selected.isMoon) select(state.selected.parentBody);
   else requestRender();
 };
+$('optComet').onchange = e => setComet(e.target.checked);
 $('optReal').onchange = e => setReal(e.target.checked);
 
 window.addEventListener('keydown', e => {
@@ -2791,10 +2927,12 @@ function applyUrlParams() {
   if (off('orbits')) { state.orbits = false; $('optOrbits').checked = false; }
   if (off('labels')) { state.labels = false; $('optLabels').checked = false; }
   if (off('moons')) { state.moons = false; $('optMoons').checked = false; }
+  if (flag('comet')) setComet(true);
   updateBodies();
   const bodyParam = q.get('body');
   const found = bodyParam && BODIES.find(b => b.id.toLowerCase() === bodyParam.toLowerCase());
   if (found) {
+    if (found.isComet) setComet(true);
     select(found);
     state.offset = [0, 0, 0];
     state.target[0] = found.pos[0]; state.target[1] = found.pos[1]; state.target[2] = found.pos[2];
@@ -2814,6 +2952,11 @@ applyUrlParams();
 updatePanelBoxes();
 if (LESSONS[location.hash.slice(1)]) openLesson(location.hash.slice(1));
 requestRender();
+
+// Register offline service worker only when served standalone (not when embedded under another filename).
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1') && /(?:\/|\/index\.html)$/.test(location.pathname)) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
 </script>
 </body>
 </html>

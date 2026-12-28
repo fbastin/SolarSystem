@@ -12,7 +12,16 @@ assert.match(html, /<title>Solar System<\/title>/, 'Missing <title>');
 assert.match(html, /<meta name="description" content="[^"]+">/, 'Missing meta description');
 assert.match(html, /<meta property="og:image" content="[^"]+">/, 'Missing og:image');
 assert.match(html, /<link rel="icon" type="image\/svg\+xml"/, 'Missing inline SVG favicon');
+assert.match(html, /<link rel="manifest" href="manifest\.webmanifest">/, 'Missing web manifest link');
+assert.match(html, /<meta name="theme-color" content="#04060c">/, 'Missing theme-color meta');
 assert.doesNotMatch(html, /maximum-scale=1/, 'Viewport should not disable accessibility zoom');
+
+// PWA asset checks
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+assert.equal(manifest.name, 'Solar System');
+assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0, 'Manifest missing icons');
+assert.match(fs.readFileSync(path.join(root, 'icon.svg'), 'utf8'), /<svg\b/, 'Invalid icon.svg');
+new vm.Script(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), { filename: 'sw.js' });
 
 const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
 assert.ok(scriptMatch, 'Missing inline <script> block');
@@ -80,6 +89,16 @@ function boot({ search = '', hash = '', lang = 'en-US' } = {}) {
       createRadialGradient(x0, y0, r0, x1, y1, r1) {
         if (!Number.isFinite(x0) || !Number.isFinite(y0) || !Number.isFinite(r0) || !Number.isFinite(x1) || !Number.isFinite(y1) || !Number.isFinite(r1) || r0 < 0 || r1 < 0) {
           throw new Error(`Invalid gradient: ${[x0, y0, r0, x1, y1, r1]}`);
+        }
+        return {
+          addColorStop(o) {
+            if (!(o >= 0 && o <= 1)) throw new Error(`Invalid color stop: ${o}`);
+          },
+        };
+      },
+      createLinearGradient(x0, y0, x1, y1) {
+        if (!Number.isFinite(x0) || !Number.isFinite(y0) || !Number.isFinite(x1) || !Number.isFinite(y1)) {
+          throw new Error(`Invalid linearGradient: ${[x0, y0, x1, y1]}`);
         }
         return {
           addColorStop(o) {
@@ -165,7 +184,7 @@ function boot({ search = '', hash = '', lang = 'en-US' } = {}) {
     'lesson', 'lessonClose', 'lessonTabs', 'lessonStep', 'lessonTitle', 'lessonText', 'lessonPick', 'lessonLive',
     'lessonNav', 'lessonPrev', 'lessonDots', 'lessonNext',
     'controls', 'toggleControls', 'controlsBody', 'bodies', 'families', 'play', 'reverse', 'speed', 'speedLabel',
-    'now', 'optOrbits', 'optLabels', 'optMoons', 'optReal', 'lessonBtn', 'reset', 'langBtn',
+    'now', 'optOrbits', 'optLabels', 'optMoons', 'optComet', 'optReal', 'lessonBtn', 'reset', 'langBtn',
   ];
   for (const id of ids) {
     const tag = id === 'view' || id === 'sheetSizes' || id === 'sheetOrbits' ? 'canvas'
@@ -173,6 +192,7 @@ function boot({ search = '', hash = '', lang = 'en-US' } = {}) {
     makeEl(tag, id);
   }
   elements.optReal.checked = false;
+  elements.optComet.checked = false;
   for (const lid of ['orbit', 'scale', 'kepler']) {
     const b = makeEl('button');
     b.dataset.lesson = lid;
@@ -211,7 +231,7 @@ function boot({ search = '', hash = '', lang = 'en-US' } = {}) {
   vm.createContext(sandbox);
   vm.runInContext(
     scriptCode +
-    '\nthis.__test = { STR, PLANETS, MOONS, SUN, BODIES, SHEETS, SATS, ASTEROIDS, KUIPER, LESSONS, J2000_MS, state, lesson, sheet, updateBodies, select, setPlaying, setLang, openLesson, closeLesson, goStep, pickOrbit, pickScale, pickEcc, showSheet, closeSheet, moonBody, pick, minDist, ringGeom, setupCamera, render, panelBoxes: () => panelBoxes };',
+    '\nthis.__test = { STR, PLANETS, MOONS, SUN, HALLEY, BODIES, SHEETS, SATS, ASTEROIDS, KUIPER, LESSONS, J2000_MS, state, lesson, sheet, solveKepler, updateBodies, select, setPlaying, setComet, setLang, openLesson, closeLesson, goStep, pickOrbit, pickScale, pickEcc, showSheet, closeSheet, moonBody, pick, minDist, ringGeom, setupCamera, render, panelBoxes: () => panelBoxes };',
     sandbox
   );
 
@@ -318,6 +338,53 @@ test('Kuiper belt, J2000 moon ephemerides, Laplace resonance, and 3D tilted ring
   const rgS = ringGeom(sat), rgU = ringGeom(ura);
   assert.ok(rgS.q > 0.3 && rgS.q < 0.6, `Unexpected Saturn ring foreshortening: ${rgS.q}`);
   assert.ok(rgU.q > 0.9, `Unexpected Uranus ring foreshortening: ${rgU.q}`);
+});
+
+test('Comet Halley: Kepler solver precision (e=0.967), perihelion/aphelion, tail render, sheet & lesson', () => {
+  const sim = boot();
+  const { HALLEY, J2000_MS, solveKepler, state, updateBodies, setComet, showSheet, closeSheet, openLesson, goStep, pickEcc, closeLesson } = sim.T;
+
+  // Verify solveKepler converges to <1e-11 across the full orbit at e=0.967143
+  for (let i = -1000; i <= 1000; i++) {
+    const M = (i / 1000) * Math.PI;
+    const E = solveKepler(M, HALLEY.e);
+    const raw = (E - HALLEY.e * Math.sin(E) - M) % (Math.PI * 2);
+    const err = Math.min(Math.abs(raw), Math.abs(Math.abs(raw) - Math.PI * 2));
+    assert.ok(err < 1e-11, `solveKepler failed at M=${M}: err=${err}`);
+  }
+
+  assert.equal(state.comet, false, 'Halley should be off by default');
+  setComet(true);
+  assert.equal(state.comet, true);
+
+  // Check 1986 perihelion (~0.586 AU) and 2061 perihelion (~0.586 AU)
+  state.days = (Date.UTC(1986, 1, 9, 12) - J2000_MS) / 864e5;
+  updateBodies();
+  assert.ok(Math.abs(HALLEY.r - 0.586) < 0.02, `Unexpected 1986 perihelion r=${HALLEY.r}`);
+  sim.runFrame(1100); // renders active glowing coma + anti-solar tail
+
+  state.days = (Date.UTC(2061, 6, 28, 12) - J2000_MS) / 864e5;
+  updateBodies();
+  assert.ok(Math.abs(HALLEY.r - 0.586) < 0.02, `Unexpected 2061 perihelion r=${HALLEY.r}`);
+  sim.runFrame(1150);
+
+  // Detailed sheet for Halley
+  showSheet(HALLEY);
+  sim.runFrame(1200);
+  closeSheet();
+
+  // Deep link ?body=Halley enables comet automatically
+  const sim2 = boot({ search: '?body=Halley&date=2061-07-28&zoom=1' });
+  sim2.runFrame(1250);
+  assert.equal(sim2.T.state.comet, true);
+  assert.equal(sim2.T.state.selected.id, 'Halley');
+
+  // Lesson #kepler step 2 Halley picker
+  openLesson('kepler');
+  goStep(1);
+  pickEcc('Halley');
+  sim.runFrame(1300);
+  closeLesson();
 });
 
 test('URL deep links and date picker', () => {

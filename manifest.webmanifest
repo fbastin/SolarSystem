@@ -1,0 +1,18 @@
+{
+  "name": "Solar System",
+  "short_name": "Solar System",
+  "description": "The Sun, the planets, the dwarf planets and their moons on their real orbits: an interactive simulation of the solar system.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#04060c",
+  "theme_color": "#04060c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
